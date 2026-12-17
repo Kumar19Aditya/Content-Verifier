@@ -4,6 +4,9 @@ import { AuditPage } from './pages/AuditPage.jsx';
 import { DocumentDetailPage } from './pages/DocumentDetailPage.jsx';
 import { DocumentsPage } from './pages/DocumentsPage.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
+import { LetterDetailPage } from './pages/LetterDetailPage.jsx';
+import { LettersPage } from './pages/LettersPage.jsx';
+import { QuestionsPage } from './pages/QuestionsPage.jsx';
 import { NotFoundPage, RouteErrorPage } from './pages/ErrorPages.jsx';
 import { SectionPage } from './pages/SectionPage.jsx';
 import { StatusPage } from './pages/StatusPage.jsx';
@@ -29,28 +32,9 @@ export const routes = [
               />
             ),
           },
-          {
-            path: 'letters',
-            element: (
-              <SectionPage
-                title="Letters"
-                description="Letters from health authorities, split into questions."
-                emptyTitle="No letters yet"
-                emptyMessage="Uploaded regulator letters will appear here."
-              />
-            ),
-          },
-          {
-            path: 'questions',
-            element: (
-              <SectionPage
-                title="Questions"
-                description="Questions to answer, with assignee, status, and deadline."
-                emptyTitle="No questions yet"
-                emptyMessage="Questions appear after a letter has been split."
-              />
-            ),
-          },
+          { path: 'letters', element: <LettersPage /> },
+          { path: 'letters/:id', element: <LetterDetailPage /> },
+          { path: 'questions', element: <QuestionsPage /> },
           { path: 'documents', element: <DocumentsPage /> },
           { path: 'documents/:id', element: <DocumentDetailPage /> },
           { path: 'audit', element: <AuditPage /> },

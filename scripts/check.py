@@ -30,7 +30,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 GROQ_IMPORT = re.compile(r"^\s*(import\s+groq\b|from\s+groq\b)", re.MULTILINE)
 GROQ_ALLOWED = BACKEND / "app" / "llm" / "client.py"
-PY_TARGETS = ["app", "tests", "worker.py", "../scripts"]
+PY_TARGETS = ["app", "tests", "worker.py", "../scripts", "../eval"]
 
 
 def node_tool(name: str) -> str:

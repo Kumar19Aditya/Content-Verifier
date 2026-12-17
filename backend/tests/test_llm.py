@@ -55,6 +55,9 @@ class Answer(BaseModel):
 
 
 PROMPT = Prompt("test", 1, "You extract items.", "Extract items from:\n{data:doc}\nLabel: {label}")
+ROOMY = ModelLimits(
+    requests_per_minute=100, requests_per_day=1000, tokens_per_minute=10**6, tokens_per_day=10**7
+)
 GOOD = {"items": [{"text": "a", "page": 1}], "note": None}
 
 
@@ -409,3 +412,26 @@ def test_uses_strict_structured_outputs_without_streaming() -> None:
     assert '"strict": True' in source
     assert "stream" not in source.replace("streaming", "")
     _ = subprocess  # imported for the two-process test helpers
+
+
+async def test_api_side_json_rejection_counts_as_invalid_output(
+    db: AsyncDatabase[Document], test_settings: Settings
+) -> None:
+    from app.llm.errors import OutputRejectedError
+
+    transport = FakeTransport().script(OutputRejectedError("json_validate_failed"), GOOD)
+    client = make_client(db, test_settings, transport, ROOMY)
+    result = await client.run(Task.SPLIT_LETTER, PROMPT, Answer, {"label": "L"}, {"doc": "z"})
+    assert result.output.items[0].text == "a"
+    outcomes = [e["outcome"] async for e in db["llm_calls"].find({})]
+    assert outcomes == ["json_validate_failed_attempt_1", "ok"]
+    twice = make_client(
+        db,
+        test_settings,
+        FakeTransport().script(
+            OutputRejectedError("json_validate_failed"), OutputRejectedError("json_validate_failed")
+        ),
+        ROOMY,
+    )
+    with pytest.raises(LLMOutputInvalidError):
+        await twice.run(Task.SPLIT_LETTER, PROMPT, Answer, {"label": "L"}, {"doc": "zz"})

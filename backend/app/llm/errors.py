@@ -35,6 +35,10 @@ class LLMTransportError(LLMError):
     """The API could not be reached or returned an unexpected error."""
 
 
+class OutputRejectedError(LLMError):
+    """The API rejected the model's output (HTTP 400 json_validate_failed)."""
+
+
 class RateLimitedError(LLMError):
     """HTTP 429 from the API (raised by transports, handled inside LLMClient)."""
 

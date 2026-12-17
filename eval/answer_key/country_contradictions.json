@@ -1,0 +1,76 @@
+{
+  "contradictions": [
+    {
+      "id": "C-CTRY-1",
+      "metric": "Confirmed ORR by BICR, ITT, EXM-301",
+      "data_cutoff": "31 March 2025",
+      "statements": [
+        {
+          "regulator": "FDA",
+          "value": "42.0%"
+        },
+        {
+          "regulator": "EMA",
+          "value": "44.0%"
+        }
+      ],
+      "severity": "major"
+    },
+    {
+      "id": "C-CTRY-2",
+      "metric": "Grade 3 or higher hepatotoxicity, EXM-301 (n=212)",
+      "data_cutoff": "31 March 2025",
+      "statements": [
+        {
+          "regulator": "FDA",
+          "value": "6.1%"
+        },
+        {
+          "regulator": "Health Canada",
+          "value": "4.8%"
+        }
+      ],
+      "severity": "major"
+    },
+    {
+      "id": "C-CTRY-3",
+      "metric": "Tablet shelf life",
+      "statements": [
+        {
+          "regulator": "EMA",
+          "value": "24 months"
+        },
+        {
+          "regulator": "TGA",
+          "value": "36 months"
+        }
+      ],
+      "severity": "major"
+    },
+    {
+      "id": "C-CTRY-4",
+      "metric": "Median PFS by BICR, EXM-301",
+      "data_cutoff": "31 March 2025",
+      "statements": [
+        {
+          "regulator": "FDA",
+          "value": "9.2 months"
+        },
+        {
+          "regulator": "PMDA",
+          "value": "9.6 months"
+        }
+      ],
+      "severity": "major"
+    }
+  ],
+  "not_contradictions": [
+    {
+      "note": "MHRA was told ORR 43.1% at the updated 30 September 2025 cutoff; FDA was told 42.0% at the 31 March 2025 cutoff. Different data cutoffs: not a conflict.",
+      "regulators": [
+        "MHRA",
+        "FDA"
+      ]
+    }
+  ]
+}

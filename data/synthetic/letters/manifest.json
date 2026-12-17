@@ -1,0 +1,26 @@
+[
+  {
+    "file": "Letter_FDA_Information_Request_2026-11.pdf",
+    "regulator": "FDA",
+    "country": "US",
+    "received_date": "2026-11-02",
+    "deadline": "2026-12-15",
+    "title": "FDA Information Request - NDA 999001 Examplinib"
+  },
+  {
+    "file": "Letter_EMA_Day120_List_of_Questions_2026-10.pdf",
+    "regulator": "EMA",
+    "country": "EU",
+    "received_date": "2026-10-20",
+    "deadline": "2027-01-19",
+    "title": "EMA Day 120 List of Questions - Examplinib"
+  },
+  {
+    "file": "Letter_PMDA_Inquiry_2026-11.pdf",
+    "regulator": "PMDA",
+    "country": "JP",
+    "received_date": "2026-11-10",
+    "deadline": "2026-12-10",
+    "title": "PMDA Inquiry - Examplinib"
+  }
+]

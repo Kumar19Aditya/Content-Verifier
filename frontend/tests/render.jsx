@@ -45,7 +45,15 @@ export const USERS = {
     name: 'Casey Coordinator',
     role: 'coordinator',
     active: true,
-    permissions: ['document.upload', 'product.manage', 'workspace.read'],
+    permissions: [
+      'document.upload',
+      'letter.export',
+      'letter.upload',
+      'product.manage',
+      'question.assign',
+      'question.edit',
+      'workspace.read',
+    ],
   },
   expert: {
     id: 'e1',

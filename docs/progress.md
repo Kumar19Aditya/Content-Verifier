@@ -7,7 +7,7 @@ Current phase: **Phases 4-12 in progress (user asked to build all remaining phas
 - [x] Phase 2: Login, roles, and audit trail
 - [x] Phase 3: Document upload and indexing
 - [x] Phase 4: Groq client
-- [ ] Phase 5: Letter splitting
+- [x] Phase 5: Letter splitting
 - [ ] Phase 6: Evidence search
 - [ ] Phase 7: Cited drafting
 - [ ] Phase 8: Contradiction warnings
@@ -90,3 +90,18 @@ Current phase: **Phases 4-12 in progress (user asked to build all remaining phas
   - `openai/gpt-oss-20b`: 278 prompt tokens, 58 completion tokens (8 reasoning), 788 ms
   - `openai/gpt-oss-120b`: 278 prompt tokens, 88 completion tokens (32 reasoning), 820 ms
   - the usage panel showed the calls counted in today's totals
+- 2026-12-17: Phase 5 built:
+  - synthetic content: 3 letters (25 questions, 10 not answerable from the dossier), 30 past answers to 7 agencies, 4 contradictions between countries plus 1 difference that is not a conflict, and 59 labelled search questions
+  - openFDA fetch script; 10 real complete response letters
+  - letter upload and the splitting job (sections with overlap, gpt-oss-20b, verbatim check in code, duplicate merging, pages taken from the letter text)
+  - the question status machine
+  - edit, merge, split, and assign, all audited
+  - Letters, Letter workspace, and Questions screens
+
+## Phase 5 "Done when"
+
+- [x] All 3 synthetic letters and 10 real FDA letters were processed with the live model: 13 of 13 split, using 19 calls (30k prompt tokens and 15k completion tokens).
+- [x] Mistakes and successes are shown in `eval/reports/splitting.md`:
+  - synthetic letters: question precision 1.00, recall 1.00 (n=25); every question found verbatim; topic macro F1 0.78, with 3 topic errors listed
+  - FDA letters: 155 questions (150 verbatim, 4 corrected to the OCR text, 1 not found and flagged)
+  - main mistake: standard procedural paragraphs extracted as questions (for example all 8 "questions" of NDA 210168)

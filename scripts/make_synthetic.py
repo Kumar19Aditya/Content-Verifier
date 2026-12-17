@@ -16,11 +16,17 @@ import io
 import json
 import sys
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 OUT = ROOT / "data" / "synthetic" / "dossier"
+LETTERS_OUT = ROOT / "data" / "synthetic" / "letters"
+PAST_OUT = ROOT / "data" / "synthetic" / "past_answers.json"
 KEY = ROOT / "eval" / "answer_key" / "document_contradictions.json"
+KEY_DIR = ROOT / "eval" / "answer_key"
+DATASETS = ROOT / "eval" / "datasets"
 
 BANNER = "SYNTHETIC - fictional data for software testing - Examplar Therapeutics (fictional)"
 
@@ -667,7 +673,164 @@ def write_docx(doc: Doc, path: Path) -> None:
             document.add_paragraph().add_run().add_break(WD_BREAK.PAGE)
         else:
             raise ValueError(f"DOCX writer does not support {kind!r}")
+    fixed = datetime(2025, 6, 1, 12, 0, 0)
+    core.created = core.modified = core.last_printed = fixed
+    core.revision = 1
     document.save(str(path))
+    _normalize_zip(path)
+
+
+def _normalize_zip(path: Path) -> None:
+    """Rewrite a DOCX with fixed entry timestamps, so generation is byte-for-byte repeatable
+    (identical files are detected as duplicates on upload)."""
+    import zipfile
+
+    with zipfile.ZipFile(path) as zin:
+        entries = [(info.filename, zin.read(info.filename)) for info in zin.infolist()]
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as zout:
+        for name, data in entries:
+            info = zipfile.ZipInfo(name, date_time=(2025, 6, 1, 12, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            zout.writestr(info, data)
+
+
+def letter_doc(letter: dict) -> tuple[Doc, list[dict]]:
+    """Build a letter PDF layout and its answer key (questions with numbers)."""
+    items: list[tuple] = [p(line) for line in letter["header"]]
+    items.append(("h1", letter["title"]))
+    items.append(p(letter["intro"]))
+    key = []
+    number = 0
+    for index, (section, questions) in enumerate(letter["sections"]):
+        if index and letter["regulator"] == "EMA":
+            items.append(("pagebreak",))
+        items.append(("h2", section))
+        for text, topic, answerable, deadline in questions:
+            number += 1
+            items.append(p(f"{number}. {text}"))
+            key.append(
+                {
+                    "number": number,
+                    "text": text,
+                    "topic": topic,
+                    "answerable": answerable,
+                    "deadline": deadline,
+                    "section": section,
+                }
+            )
+    items.append(p("Sincerely, Review Division (fictional). This letter is synthetic."))
+    return Doc(letter["file"], letter["title"], "regulatory", items), key
+
+
+def write_letters_and_answers() -> None:
+    from synthetic_content import (
+        COUNTRY_CONTRADICTIONS,
+        COUNTRY_NOT_CONTRADICTIONS,
+        EVIDENCE,
+        EXTRA_SEARCH_QUESTIONS,
+        LETTERS,
+        PAST,
+        PAST_EVIDENCE,
+        TOPICS,
+    )
+
+    LETTERS_OUT.mkdir(parents=True, exist_ok=True)
+    DATASETS.mkdir(parents=True, exist_ok=True)
+    letters_key = []
+    manifest = []
+    for letter in LETTERS:
+        doc, questions = letter_doc(letter)
+        write_pdf(doc, LETTERS_OUT / letter["file"])
+        meta = {
+            k: letter[k]
+            for k in ("file", "regulator", "country", "received_date", "deadline", "title")
+        }
+        manifest.append(meta)
+        letters_key.append({**meta, "questions": questions})
+        print(f"  wrote {(LETTERS_OUT / letter['file']).relative_to(ROOT)}")
+    (LETTERS_OUT / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", "utf-8")
+
+    past = [
+        {
+            "id": f"PA-{i + 1:03d}",
+            "regulator": reg,
+            "country": country,
+            "answered_on": date,
+            "topic": topic,
+            "question": question,
+            "answer": answer,
+        }
+        for i, (reg, country, date, topic, question, answer) in enumerate(PAST)
+    ]
+    PAST_OUT.write_text(json.dumps(past, indent=2) + "\n", encoding="utf-8")
+    print(f"  wrote {PAST_OUT.relative_to(ROOT)} ({len(past)} past answers)")
+
+    (KEY_DIR / "letters.json").write_text(
+        json.dumps(
+            {
+                "topics": TOPICS,
+                "letters": letters_key,
+                "unanswerable_count": sum(
+                    not q["answerable"] for lk in letters_key for q in lk["questions"]
+                ),
+            },
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    (KEY_DIR / "country_contradictions.json").write_text(
+        json.dumps(
+            {
+                "contradictions": COUNTRY_CONTRADICTIONS,
+                "not_contradictions": COUNTRY_NOT_CONTRADICTIONS,
+            },
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+
+    search = []
+    for lk in letters_key:
+        for q in lk["questions"]:
+            if not q["answerable"]:
+                continue
+            prefix = next(k for k in EVIDENCE if q["text"].startswith(k))
+            title, phrase = EVIDENCE[prefix]
+            search.append(
+                {
+                    "source": f"letter:{lk['regulator']}#{q['number']}",
+                    "query": q["text"],
+                    "topic": q["topic"],
+                    "relevant": [{"document": title, "must_contain": phrase}],
+                }
+            )
+    for item, (title, phrase) in zip(past, PAST_EVIDENCE, strict=True):
+        search.append(
+            {
+                "source": f"past:{item['id']}",
+                "query": item["question"],
+                "topic": item["topic"],
+                "relevant": [{"document": title, "must_contain": phrase}],
+            }
+        )
+    for query, title, phrase in EXTRA_SEARCH_QUESTIONS:
+        search.append(
+            {
+                "source": "extra",
+                "query": query,
+                "topic": None,
+                "relevant": [{"document": title, "must_contain": phrase}],
+            }
+        )
+    (DATASETS / "search_questions.json").write_text(
+        json.dumps(search, indent=2) + "\n", encoding="utf-8"
+    )
+    print(f"  wrote eval/datasets/search_questions.json ({len(search)} labelled questions)")
+    unanswerable = sum(not q["answerable"] for lk in letters_key for q in lk["questions"])
+    total = sum(len(lk["questions"]) for lk in letters_key)
+    print(f"  letters: {total} questions, {unanswerable} not answerable from the dossier")
 
 
 def main() -> int:
@@ -698,6 +861,7 @@ def main() -> int:
         encoding="utf-8",
     )
     print(f"  wrote {KEY.relative_to(ROOT)} ({len(CONTRADICTIONS)} planted contradictions)")
+    write_letters_and_answers()
     return 0
 
 

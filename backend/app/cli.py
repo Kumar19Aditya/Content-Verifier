@@ -9,6 +9,7 @@ python -m app.cli upload-dossier    # upload data/synthetic/dossier (same checks
 python -m app.cli prefetch-models   # download the local embedding models
 python -m app.cli rebuild-qdrant    # rebuild this app's Qdrant collections from MongoDB
 python -m app.cli llm-ping          # one real Groq call to each model (uses 2 requests)
+python -m app.cli upload-letters    # synthetic letters and the prepared FDA letters
 """
 
 from __future__ import annotations
@@ -271,6 +272,58 @@ async def _llm_ping() -> int:
     return 0
 
 
+LETTER_SOURCES = [
+    PROJECT_ROOT / "data" / "synthetic" / "letters",
+    PROJECT_ROOT / "data" / "raw" / "fda_crl" / "letters",
+]
+
+
+async def _upload_letters() -> int:
+    from app.letters.service import upload_letter
+
+    settings = get_settings()
+    res = await _open_checked(settings)
+    if res is None:
+        return 2
+    actor = Actor.system("upload-letters")
+    try:
+        await initialize_storage(res)
+        product_id = await ensure_product(res)
+        queue = make_queue(res)
+        for folder in LETTER_SOURCES:
+            manifest_path = folder / "manifest.json"
+            if not manifest_path.exists():
+                print(f"  (skipped {folder}: no manifest; run the generator or fetch script)")
+                continue
+            for entry in json.loads(manifest_path.read_text(encoding="utf-8")):
+                try:
+                    validated = validate_local_file(
+                        folder / entry["file"],
+                        settings.upload_dir / "tmp",
+                        settings.max_upload_mb * 1024 * 1024,
+                        settings.max_docx_uncompressed_mb * 1024 * 1024,
+                    )
+                    await upload_letter(
+                        res,
+                        queue,
+                        actor,
+                        product_id=product_id,
+                        regulator=entry["regulator"],
+                        country=entry["country"],
+                        title=entry["title"],
+                        received_date=entry.get("received_date"),
+                        deadline=entry.get("deadline"),
+                        validated=validated,
+                    )
+                    print(f"  queued     {entry['file']}")
+                except AppError as exc:
+                    print(f"  {exc.code:<16} {entry['file']}: {exc.message}")
+    finally:
+        await res.close()
+    print("\nThe worker splits queued letters with gpt-oss-20b (uses the Groq quota).")
+    return 0
+
+
 def _confirm_rebuild() -> bool:
     settings = get_settings()
     answer = input(
@@ -308,6 +361,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("upload-dossier", help="Upload the synthetic dossier for indexing")
     sub.add_parser("prefetch-models", help="Download the local embedding models")
     sub.add_parser("llm-ping", help="One real Groq call to each model")
+    sub.add_parser("upload-letters", help="Upload the synthetic and prepared FDA letters")
     rebuild = sub.add_parser("rebuild-qdrant", help="Rebuild Qdrant from MongoDB")
     rebuild.add_argument("--yes", action="store_true", help="Do not ask for confirmation")
     args = parser.parse_args(argv)
@@ -324,6 +378,8 @@ def main(argv: list[str] | None = None) -> int:
         return asyncio.run(_upload_dossier())
     if args.command == "prefetch-models":
         return asyncio.run(_prefetch_models())
+    if args.command == "upload-letters":
+        return asyncio.run(_upload_letters())
     if args.command == "llm-ping":
         return asyncio.run(_llm_ping())
     if args.command == "rebuild-qdrant":

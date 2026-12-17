@@ -39,6 +39,7 @@ from app.documents.model import count_tokens
 from app.llm.errors import (
     LLMOutputInvalidError,
     LLMTransportError,
+    OutputRejectedError,
     PromptTooLargeError,
     QuotaExhaustedError,
     RateLimitedError,
@@ -72,7 +73,7 @@ class TaskConfig:
 
 
 TASKS: dict[Task, TaskConfig] = {
-    Task.SPLIT_LETTER: TaskConfig("small", "low", 2_500),
+    Task.SPLIT_LETTER: TaskConfig("small", "low", 3_000),
     Task.CHECK_SUPPORT: TaskConfig("small", "low", 1_500),
     Task.EXTRACT_FACTS: TaskConfig("small", "low", 1_800),
     Task.DRAFT_ANSWER: TaskConfig("large", "medium", 2_200),
@@ -139,6 +140,11 @@ class GroqTransport:
             raise RateLimitedError(text[:300], float(retry) if retry else None, daily) from exc
         except (groq.APIConnectionError, groq.APITimeoutError, groq.InternalServerError) as exc:
             raise LLMTransportError(f"Groq unavailable: {type(exc).__name__}") from exc
+        except groq.BadRequestError as exc:
+            if "json_validate_failed" in str(exc):
+                # Strict mode could not produce valid JSON (often: output hit the token limit).
+                raise OutputRejectedError(str(exc)[:300]) from exc
+            raise LLMTransportError(f"Groq returned 400: {str(exc)[:300]}") from exc
         except groq.APIStatusError as exc:
             raise LLMTransportError(f"Groq returned {exc.status_code}: {str(exc)[:300]}") from exc
         completion = await raw.parse()
@@ -237,6 +243,20 @@ class LLMClient:
                 context,
             )
             latency = int((time.perf_counter() - started) * 1000)
+            if response is None:  # the API rejected its own output as invalid JSON
+                last_error = "Groq json_validate_failed"
+                await self._log(
+                    task,
+                    model,
+                    prompt.id,
+                    f"json_validate_failed_attempt_{attempt}",
+                    0,
+                    0,
+                    latency,
+                    None,
+                    context,
+                )
+                continue
             try:
                 parsed = output.model_validate(json.loads(response.content))
             except (json.JSONDecodeError, ValidationError) as exc:
@@ -303,7 +323,8 @@ class LLMClient:
         task: Task,
         prompt_id: str,
         context: dict[str, Any] | None,
-    ) -> TransportResponse:
+    ) -> TransportResponse | None:
+        """Returns None if the API rejected the model's output as invalid JSON."""
         rate_retries = 0
         minute_waits = 0
         while True:
@@ -347,6 +368,8 @@ class LLMClient:
                     raise LLMTransportError("Groq kept answering 429 Too Many Requests.") from exc
                 await self._sleep(retry_after)
                 continue
+            except OutputRejectedError:
+                return None  # the request was made and counts against the quota
             except LLMTransportError:
                 await self.limiter.cancel(reservation)
                 raise

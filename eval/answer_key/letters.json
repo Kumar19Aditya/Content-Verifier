@@ -1,0 +1,246 @@
+{
+  "topics": [
+    "efficacy",
+    "safety",
+    "clinical_pharmacology",
+    "quality",
+    "nonclinical",
+    "labeling",
+    "risk_management",
+    "facilities_gmp",
+    "administrative"
+  ],
+  "letters": [
+    {
+      "file": "Letter_FDA_Information_Request_2026-11.pdf",
+      "regulator": "FDA",
+      "country": "US",
+      "received_date": "2026-11-02",
+      "deadline": "2026-12-15",
+      "title": "FDA Information Request - NDA 999001 Examplinib",
+      "questions": [
+        {
+          "number": 1,
+          "text": "Provide the confirmed objective response rate by blinded independent central review for the ITT population of Study EXM-301, with its 95% confidence interval and the data cutoff date.",
+          "topic": "efficacy",
+          "answerable": true,
+          "deadline": null,
+          "section": "Clinical"
+        },
+        {
+          "number": 2,
+          "text": "Clarify the incidence of Grade 3 or higher hepatotoxicity in the EXM-301 safety population and describe the recommended liver test monitoring.",
+          "topic": "safety",
+          "answerable": true,
+          "deadline": null,
+          "section": "Clinical"
+        },
+        {
+          "number": 3,
+          "text": "Submit the final report of the thorough QT study, including the concentration-QTc analysis, within 30 days of this letter.",
+          "topic": "clinical_pharmacology",
+          "answerable": false,
+          "deadline": "2026-12-02",
+          "section": "Clinical"
+        },
+        {
+          "number": 4,
+          "text": "Provide the human abuse potential assessment for examplinib.",
+          "topic": "nonclinical",
+          "answerable": false,
+          "deadline": null,
+          "section": "Clinical"
+        },
+        {
+          "number": 5,
+          "text": "Describe the effect of strong CYP3A4 inhibitors and inducers on examplinib exposure and the proposed dose modifications.",
+          "topic": "clinical_pharmacology",
+          "answerable": true,
+          "deadline": null,
+          "section": "Clinical"
+        },
+        {
+          "number": 6,
+          "text": "Provide the long-term stability data supporting the proposed tablet shelf life, including the storage condition.",
+          "topic": "quality",
+          "answerable": true,
+          "deadline": null,
+          "section": "Product Quality"
+        },
+        {
+          "number": 7,
+          "text": "Provide the elemental impurities risk assessment according to ICH Q3D for the drug product.",
+          "topic": "quality",
+          "answerable": false,
+          "deadline": null,
+          "section": "Product Quality"
+        },
+        {
+          "number": 8,
+          "text": "Provide the extractables and leachables study for the bottle and closure system.",
+          "topic": "quality",
+          "answerable": false,
+          "deadline": null,
+          "section": "Product Quality"
+        },
+        {
+          "number": 9,
+          "text": "Confirm the recommended dosage and the dose reduction levels for adverse reactions proposed in section 2 of the prescribing information.",
+          "topic": "labeling",
+          "answerable": true,
+          "deadline": null,
+          "section": "Labeling"
+        }
+      ]
+    },
+    {
+      "file": "Letter_EMA_Day120_List_of_Questions_2026-10.pdf",
+      "regulator": "EMA",
+      "country": "EU",
+      "received_date": "2026-10-20",
+      "deadline": "2027-01-19",
+      "title": "EMA Day 120 List of Questions - Examplinib",
+      "questions": [
+        {
+          "number": 1,
+          "text": "The applicant should justify the clinical relevance of the progression-free survival benefit given that overall survival data are immature, and present the current overall survival hazard ratio.",
+          "topic": "efficacy",
+          "answerable": true,
+          "deadline": null,
+          "section": "Major Objections - Clinical Aspects"
+        },
+        {
+          "number": 2,
+          "text": "The applicant should provide results of the carcinogenicity studies or a justification for their absence.",
+          "topic": "nonclinical",
+          "answerable": false,
+          "deadline": null,
+          "section": "Major Objections - Clinical Aspects"
+        },
+        {
+          "number": 3,
+          "text": "Please discuss the risk of interstitial lung disease, including its incidence, fatal cases and the proposed management.",
+          "topic": "safety",
+          "answerable": true,
+          "deadline": null,
+          "section": "Other Concerns - Clinical Aspects"
+        },
+        {
+          "number": 4,
+          "text": "Please provide data on the use of examplinib in patients with moderate or severe hepatic impairment.",
+          "topic": "clinical_pharmacology",
+          "answerable": false,
+          "deadline": null,
+          "section": "Other Concerns - Clinical Aspects"
+        },
+        {
+          "number": 5,
+          "text": "Please present the results of the drug interaction study with warfarin.",
+          "topic": "clinical_pharmacology",
+          "answerable": false,
+          "deadline": null,
+          "section": "Other Concerns - Clinical Aspects"
+        },
+        {
+          "number": 6,
+          "text": "Please describe the additional pharmacovigilance activities planned in the Risk Management Plan, including the post-authorisation safety study.",
+          "topic": "risk_management",
+          "answerable": true,
+          "deadline": null,
+          "section": "Other Concerns - Clinical Aspects"
+        },
+        {
+          "number": 7,
+          "text": "Please state the commercial batch size of the drug substance and provide the process performance qualification results.",
+          "topic": "quality",
+          "answerable": true,
+          "deadline": null,
+          "section": "Other Concerns - Quality Aspects"
+        },
+        {
+          "number": 8,
+          "text": "Please provide the photostability study of the drug product according to ICH Q1B.",
+          "topic": "quality",
+          "answerable": false,
+          "deadline": null,
+          "section": "Other Concerns - Quality Aspects"
+        },
+        {
+          "number": 9,
+          "text": "Please justify the specification limit for impurity EXM-IMP-A.",
+          "topic": "quality",
+          "answerable": true,
+          "deadline": null,
+          "section": "Other Concerns - Quality Aspects"
+        }
+      ]
+    },
+    {
+      "file": "Letter_PMDA_Inquiry_2026-11.pdf",
+      "regulator": "PMDA",
+      "country": "JP",
+      "received_date": "2026-11-10",
+      "deadline": "2026-12-10",
+      "title": "PMDA Inquiry - Examplinib",
+      "questions": [
+        {
+          "number": 1,
+          "text": "Explain the efficacy of examplinib in Asian patients in Study EXM-301, including the progression-free survival hazard ratio for this subgroup.",
+          "topic": "efficacy",
+          "answerable": true,
+          "deadline": null,
+          "section": "Inquiries"
+        },
+        {
+          "number": 2,
+          "text": "Present the pharmacokinetics of examplinib in Japanese healthy volunteers.",
+          "topic": "clinical_pharmacology",
+          "answerable": false,
+          "deadline": null,
+          "section": "Inquiries"
+        },
+        {
+          "number": 3,
+          "text": "Explain whether food affects the exposure of examplinib and how it should be taken.",
+          "topic": "clinical_pharmacology",
+          "answerable": true,
+          "deadline": null,
+          "section": "Inquiries"
+        },
+        {
+          "number": 4,
+          "text": "Provide the incidence of adverse events leading to permanent discontinuation and the most common reasons.",
+          "topic": "safety",
+          "answerable": true,
+          "deadline": null,
+          "section": "Inquiries"
+        },
+        {
+          "number": 5,
+          "text": "Describe the plan for a post-marketing all-case surveillance in Japan.",
+          "topic": "risk_management",
+          "answerable": false,
+          "deadline": null,
+          "section": "Inquiries"
+        },
+        {
+          "number": 6,
+          "text": "Explain the median duration of response in EXM-301.",
+          "topic": "efficacy",
+          "answerable": true,
+          "deadline": null,
+          "section": "Inquiries"
+        },
+        {
+          "number": 7,
+          "text": "Provide the polymorphic form of the drug substance and how it is controlled.",
+          "topic": "quality",
+          "answerable": true,
+          "deadline": null,
+          "section": "Inquiries"
+        }
+      ]
+    }
+  ],
+  "unanswerable_count": 10
+}

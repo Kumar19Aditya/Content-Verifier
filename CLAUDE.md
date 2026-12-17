@@ -59,6 +59,9 @@ Run from the project folder. Scripts switch to `.venv` by themselves.
 - Verify audit hash chain: `cd backend && ../.venv/Scripts/python -m app.cli verify-audit`
 - Synthetic dossier: `python scripts/make_synthetic.py` (writes `data/synthetic/dossier/` and `eval/answer_key/`), then `cd backend && ../.venv/Scripts/python -m app.cli upload-dossier` (creates the Examplinib product and queues every file; the worker indexes them)
 - Download embedding models ahead of time: `cd backend && ../.venv/Scripts/python -m app.cli prefetch-models`
+- Real FDA letters: `python scripts/fetch_fda_crl.py` (downloads all CRLs from openFDA into `data/raw/fda_crl/`, git-ignored; renders 10 as PDFs)
+- Load letters (3 synthetic + 10 FDA) for splitting: `cd backend && ../.venv/Scripts/python -m app.cli upload-letters` (the worker splits them with gpt-oss-20b, using the quota)
+- Splitting report: `cd backend && ../.venv/Scripts/python ../eval/split_report.py` (writes `eval/reports/splitting.md`)
 - One real Groq call to each model (2 requests): `cd backend && ../.venv/Scripts/python -m app.cli llm-ping`
 - Rebuild Qdrant from MongoDB: `cd backend && ../.venv/Scripts/python -m app.cli rebuild-qdrant` (asks for confirmation; touches only `ha_copilot_*` collections)
 - Tests use `EMBEDDER=fake` (no model downloads) and throwaway databases; `tests/test_worker_crash.py` starts real worker processes and kills one mid-job.

@@ -101,3 +101,25 @@ The user chose to share the existing `citelens-qdrant` container: `QDRANT_URL=ht
   - `lucide-react` icons, and Inter Variable (bundled locally, no network fonts)
   - original inline SVG illustrations: the logo, the sign-in hero, empty states, errors, and 404
   - `MotionConfig reducedMotion="user"`, plus a CSS rule that turns animation off when the OS asks for reduced motion
+
+## 2026-12-17: Phase 5 choices
+
+- **FDA letters are rendered to PDF.**
+  - openFDA gives OCR text, not the original PDFs. The fetch script splits that text at its "Page N" lines and renders one PDF page per original page, marked PUBLIC FDA LETTER.
+  - Letters then use the same upload checks and extraction as any other letter.
+  - Selection rule: complete response letters with 2,500 to 9,000 characters, newest first, one per application (to stay within the free Groq budget).
+- **Splitting budget.**
+  - Sections are about 1,400 tokens, with about 200 tokens of overlap; the output limit is 3,000 tokens.
+  - The first runs used 2,400-token sections and a 2,500-token output limit. On one long letter Groq answered `400 json_validate_failed` with an empty generation, most likely because the output ran out of tokens.
+  - `json_validate_failed` is now treated as invalid output: retried once, then failed clearly.
+  - Five letters were split with the first setting before the change. Their results are kept; the setting is a size limit only, and the prompt was the same.
+- **Code, not the model, decides question text and page.**
+  - Each extracted question is looked up in the letter's text, ignoring whitespace, hyphenation, typographic quotes, and leading numbering.
+  - Exact match: `exact`. Fuzzy match of 0.92 or more: the text is replaced by the letter's own wording, `corrected`. Otherwise it is kept and flagged `not_found` for review.
+  - The page comes from where the text was found, not from the model.
+- **Duplicates** from overlapping sections are merged when the normalized texts are equal, one contains the other, or their word overlap (Jaccard) is at least 0.85. The better-verified, longer text is kept.
+- **Merge and split keep the originals** with status `merged` or `split` (hidden from lists) and links to the new questions, so the history stays complete. Split parts must be copied from the original text; this is checked in code.
+- **Re-splitting a letter is refused** once any of its questions was edited, assigned, merged, or split. Before that, it replaces the automatically extracted `new` questions in one transaction with a `letter.split` audit event.
+- **Status machine** (`app/workflow.py`): new→assigned (coordinator), assigned→drafting (the assigned expert), drafting→in_review, in_review→pending_approval or back to drafting (expert), pending_approval→approved (approver), and pending_approval→in_review (approver, reason required). It is enforced on the server and audited.
+- **Past answers** are stored in `data/synthetic/past_answers.json` with no contradiction labels. The labels live only in `eval/answer_key/`.
+- **Known weakness:** standard procedural paragraphs of FDA letters are extracted as questions. A v2 prompt could fix this; it was not run, to save quota.

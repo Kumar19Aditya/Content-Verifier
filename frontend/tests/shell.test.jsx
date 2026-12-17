@@ -2,7 +2,7 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { NAV_ITEMS } from '../src/lib/nav.js';
-import { USERS, renderAt, signedInAs } from './render.jsx';
+import { USERS, jsonResponse, renderAt, signedInAs } from './render.jsx';
 
 describe('app shell', () => {
   it('shows every navigation item to an admin, and the data-use notice', async () => {
@@ -38,11 +38,14 @@ describe('app shell', () => {
   });
 
   it('navigates to Letters and marks the link active', async () => {
-    signedInAs(USERS.admin);
+    signedInAs(USERS.admin, {
+      'GET /api/products': () => jsonResponse({ products: [{ id: 'p1', name: 'Examplinib' }] }),
+      'GET /api/letters': () => jsonResponse({ letters: [] }),
+    });
     renderAt('/');
     await userEvent.click(await screen.findByRole('link', { name: 'Letters' }));
-    expect(screen.getByRole('heading', { name: 'Letters' })).toBeInTheDocument();
-    expect(screen.getByText('No letters yet')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Letters' })).toBeInTheDocument();
+    expect(await screen.findByText('No letters yet')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Letters' })).toHaveAttribute('aria-current', 'page');
   });
 

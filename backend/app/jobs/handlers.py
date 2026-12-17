@@ -6,11 +6,12 @@ from app.documents.processing import DocumentProcessHandler
 from app.documents.service import PROCESS_JOB
 from app.jobs.queue import JobQueue
 from app.jobs.runner import Handler
+from app.letters.service import SPLIT_JOB, LetterSplitHandler
 from app.resources import Resources
 
 
 def build_handlers() -> dict[str, Handler]:
-    return {PROCESS_JOB: DocumentProcessHandler()}
+    return {PROCESS_JOB: DocumentProcessHandler(), SPLIT_JOB: LetterSplitHandler()}
 
 
 def make_queue(res: Resources) -> JobQueue:

@@ -24,6 +24,8 @@ describe('sign-in', () => {
         signedIn = true;
         return jsonResponse({ user: USERS.expert, csrf_token: 't' });
       },
+      'GET /api/products': () => jsonResponse({ products: [{ id: 'p1', name: 'Examplinib' }] }),
+      'GET /api/letters': () => jsonResponse({ letters: [] }),
     });
     const { router } = renderAt('/letters');
     await userEvent.type(await screen.findByLabelText('Email'), 'expert@example.test');

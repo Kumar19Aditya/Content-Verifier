@@ -46,6 +46,11 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("product_id", ASCENDING)], name="product"),
     ],
     "letters": [
+        IndexModel(
+            [("product_id", ASCENDING), ("file_hash", ASCENDING)],
+            unique=True,
+            name="product_file_hash_unique",
+        ),
         IndexModel([("status", ASCENDING), ("deadline", ASCENDING)], name="status_deadline"),
         IndexModel([("product_id", ASCENDING)], name="product"),
     ],

@@ -1,0 +1,272 @@
+[
+  {
+    "id": "PA-001",
+    "regulator": "FDA",
+    "country": "US",
+    "answered_on": "2025-08-14",
+    "topic": "efficacy",
+    "question": "Provide the confirmed objective response rate in EXM-301.",
+    "answer": "As of the data cutoff of 31 March 2025, the confirmed objective response rate by blinded independent central review in the ITT population of EXM-301 was 42.0% (89 of 212 patients; 95% CI 35.3 to 49.0) with examplinib versus 13.7% with docetaxel."
+  },
+  {
+    "id": "PA-002",
+    "regulator": "EMA",
+    "country": "EU",
+    "answered_on": "2025-09-02",
+    "topic": "efficacy",
+    "question": "Present the objective response rate and its confidence interval for EXM-301.",
+    "answer": "At the primary analysis data cutoff of 31 March 2025, the confirmed objective response rate by BICR in the ITT population was 44.0% with examplinib compared with 13.7% with docetaxel."
+  },
+  {
+    "id": "PA-003",
+    "regulator": "FDA",
+    "country": "US",
+    "answered_on": "2025-08-14",
+    "topic": "efficacy",
+    "question": "Provide the median progression-free survival and hazard ratio.",
+    "answer": "Median PFS by BICR was 9.2 months (95% CI 7.9 to 10.6) with examplinib and 4.1 months with docetaxel; the hazard ratio was 0.48 (95% CI 0.38 to 0.61)."
+  },
+  {
+    "id": "PA-004",
+    "regulator": "PMDA",
+    "country": "JP",
+    "answered_on": "2025-10-21",
+    "topic": "efficacy",
+    "question": "Explain the progression-free survival result of the pivotal study.",
+    "answer": "In EXM-301, median progression-free survival was 9.6 months with examplinib versus 4.1 months with docetaxel (HR 0.48), as of the 31 March 2025 data cutoff."
+  },
+  {
+    "id": "PA-005",
+    "regulator": "FDA",
+    "country": "US",
+    "answered_on": "2025-08-14",
+    "topic": "safety",
+    "question": "Describe the incidence of severe hepatotoxicity.",
+    "answer": "Grade 3 or higher hepatotoxicity occurred in 6.1% of patients (13 of 212) in the EXM-301 safety population as of 31 March 2025. Two patients met Hy's law laboratory criteria and recovered after discontinuation."
+  },
+  {
+    "id": "PA-006",
+    "regulator": "Health Canada",
+    "country": "CA",
+    "answered_on": "2025-11-05",
+    "topic": "safety",
+    "question": "Summarise the hepatic safety of examplinib.",
+    "answer": "In the EXM-301 safety population (n=212, data cutoff 31 March 2025), Grade 3 or higher hepatotoxicity was reported in 4.8% of patients. Liver tests are monitored every 2 weeks for the first 3 months."
+  },
+  {
+    "id": "PA-007",
+    "regulator": "EMA",
+    "country": "EU",
+    "answered_on": "2025-09-02",
+    "topic": "quality",
+    "question": "State the proposed shelf life of the tablets.",
+    "answer": "Based on long-term data at 25 degrees C / 60% RH on three primary batches, a shelf life of 24 months is proposed for the 50 mg and 100 mg tablets when stored below 25 degrees C."
+  },
+  {
+    "id": "PA-008",
+    "regulator": "TGA",
+    "country": "AU",
+    "answered_on": "2026-01-12",
+    "topic": "quality",
+    "question": "Confirm the shelf life and storage conditions.",
+    "answer": "The tablets have a shelf life of 36 months when stored below 25 degrees C in the original bottle."
+  },
+  {
+    "id": "PA-009",
+    "regulator": "MHRA",
+    "country": "UK",
+    "answered_on": "2026-02-03",
+    "topic": "efficacy",
+    "question": "Provide updated response data from the latest data cutoff.",
+    "answer": "At the updated data cutoff of 30 September 2025, the confirmed objective response rate by BICR in the ITT population was 43.1% with examplinib."
+  },
+  {
+    "id": "PA-010",
+    "regulator": "FDA",
+    "country": "US",
+    "answered_on": "2025-08-14",
+    "topic": "clinical_pharmacology",
+    "question": "Describe the effect of food on examplinib exposure.",
+    "answer": "A high-fat meal increased examplinib AUC by 18% and Cmax by 12%, which is not clinically meaningful. Examplinib may be taken with or without food."
+  },
+  {
+    "id": "PA-011",
+    "regulator": "EMA",
+    "country": "EU",
+    "answered_on": "2025-09-02",
+    "topic": "clinical_pharmacology",
+    "question": "Describe the drug-drug interaction potential with CYP3A4 modulators.",
+    "answer": "Examplinib is primarily metabolised by CYP3A4. Itraconazole increased examplinib AUC 2.9-fold and rifampin decreased AUC by 74%. Strong inducers should be avoided; with strong inhibitors the dose is reduced to 50 mg once daily."
+  },
+  {
+    "id": "PA-012",
+    "regulator": "FDA",
+    "country": "US",
+    "answered_on": "2025-08-14",
+    "topic": "clinical_pharmacology",
+    "question": "What is the half-life of examplinib?",
+    "answer": "The mean terminal half-life of examplinib is 31 hours, supporting once-daily dosing. Steady state is reached by day 8."
+  },
+  {
+    "id": "PA-013",
+    "regulator": "EMA",
+    "country": "EU",
+    "answered_on": "2025-09-02",
+    "topic": "safety",
+    "question": "Discuss interstitial lung disease.",
+    "answer": "Interstitial lung disease or pneumonitis occurred in 1.4% of patients (3 of 212), including one fatal case. Examplinib is permanently discontinued for ILD of any grade."
+  },
+  {
+    "id": "PA-014",
+    "regulator": "Health Canada",
+    "country": "CA",
+    "answered_on": "2025-11-05",
+    "topic": "safety",
+    "question": "Describe QTc prolongation findings.",
+    "answer": "QTcF above 500 ms occurred in 2.8% of patients and an increase of more than 60 ms from baseline in 4.7%. No torsades de pointes were reported."
+  },
+  {
+    "id": "PA-015",
+    "regulator": "FDA",
+    "country": "US",
+    "answered_on": "2025-08-14",
+    "topic": "safety",
+    "question": "How many patients discontinued because of adverse events?",
+    "answer": "Adverse events led to permanent discontinuation in 8.5% of patients; the most common were ALT increased (2.4%) and pneumonitis (1.4%)."
+  },
+  {
+    "id": "PA-016",
+    "regulator": "EMA",
+    "country": "EU",
+    "answered_on": "2025-09-02",
+    "topic": "labeling",
+    "question": "Confirm the recommended dose.",
+    "answer": "The recommended dose of examplinib is 150 mg orally once daily, with or without food, until disease progression or unacceptable toxicity."
+  },
+  {
+    "id": "PA-017",
+    "regulator": "FDA",
+    "country": "US",
+    "answered_on": "2025-08-14",
+    "topic": "labeling",
+    "question": "Provide the dose reduction scheme.",
+    "answer": "The first dose reduction is to 100 mg once daily and the second to 50 mg once daily. Examplinib is permanently discontinued in patients unable to tolerate 50 mg once daily."
+  },
+  {
+    "id": "PA-018",
+    "regulator": "EMA",
+    "country": "EU",
+    "answered_on": "2025-09-02",
+    "topic": "risk_management",
+    "question": "Describe the post-authorisation safety study.",
+    "answer": "The post-authorisation safety study EXM-PASS-01 will characterise hepatotoxicity in routine practice and enrol approximately 600 patients across 8 European countries."
+  },
+  {
+    "id": "PA-019",
+    "regulator": "FDA",
+    "country": "US",
+    "answered_on": "2025-08-14",
+    "topic": "quality",
+    "question": "Describe the drug substance manufacturing process.",
+    "answer": "Examplinib hydrochloride is made by a five-step convergent synthesis at Site B, with a commercial batch size of 100 kg. The final crystallisation produces polymorphic Form II."
+  },
+  {
+    "id": "PA-020",
+    "regulator": "EMA",
+    "country": "EU",
+    "answered_on": "2025-09-02",
+    "topic": "quality",
+    "question": "Provide the specification for impurity EXM-IMP-A.",
+    "answer": "Impurity EXM-IMP-A is controlled at not more than 0.15% by HPLC; any unspecified impurity is limited to not more than 0.10% and total impurities to not more than 0.8%."
+  },
+  {
+    "id": "PA-021",
+    "regulator": "PMDA",
+    "country": "JP",
+    "answered_on": "2025-10-21",
+    "topic": "efficacy",
+    "question": "Describe efficacy in patients with brain metastases.",
+    "answer": "PFS benefit was consistent in patients with baseline brain metastases (HR 0.52). The intracranial ORR in patients with measurable brain lesions (n=23) was 34.8%."
+  },
+  {
+    "id": "PA-022",
+    "regulator": "Swissmedic",
+    "country": "CH",
+    "answered_on": "2026-03-18",
+    "topic": "efficacy",
+    "question": "Present overall survival data.",
+    "answer": "Overall survival data were immature at the primary analysis, with 41% of required events; the hazard ratio was 0.79 (95% CI 0.59 to 1.06)."
+  },
+  {
+    "id": "PA-023",
+    "regulator": "FDA",
+    "country": "US",
+    "answered_on": "2025-08-14",
+    "topic": "efficacy",
+    "question": "Describe the duration of response.",
+    "answer": "The median duration of response was 11.1 months (95% CI 9.0 to 13.8) with examplinib and 5.6 months with docetaxel."
+  },
+  {
+    "id": "PA-024",
+    "regulator": "Health Canada",
+    "country": "CA",
+    "answered_on": "2025-11-05",
+    "topic": "efficacy",
+    "question": "Describe the supportive Phase 2 study.",
+    "answer": "Single-arm Phase 2 Study EXM-201 in 96 patients showed an ORR of 39.6% and a median duration of response of 10.4 months."
+  },
+  {
+    "id": "PA-025",
+    "regulator": "EMA",
+    "country": "EU",
+    "answered_on": "2025-09-02",
+    "topic": "safety",
+    "question": "List the most common adverse reactions.",
+    "answer": "The most common adverse events were diarrhoea (48.6%), ALT increased (37.3%), AST increased (33.0%), rash (29.2%), fatigue (27.4%) and nausea (22.2%)."
+  },
+  {
+    "id": "PA-026",
+    "regulator": "TGA",
+    "country": "AU",
+    "answered_on": "2026-01-12",
+    "topic": "safety",
+    "question": "Discuss use in pregnancy.",
+    "answer": "There are no data on use in pregnant women. Based on animal studies, examplinib may cause embryo-fetal harm."
+  },
+  {
+    "id": "PA-027",
+    "regulator": "FDA",
+    "country": "US",
+    "answered_on": "2025-08-14",
+    "topic": "quality",
+    "question": "Summarise the process validation.",
+    "answer": "Three consecutive PPQ batches were manufactured at Site B; all met the specification and critical process parameters stayed within proven acceptable ranges."
+  },
+  {
+    "id": "PA-028",
+    "regulator": "MHRA",
+    "country": "UK",
+    "answered_on": "2026-02-03",
+    "topic": "safety",
+    "question": "Provide the number of fatal adverse events.",
+    "answer": "Fatal adverse events occurred in 2.4% of patients (5 of 212) in EXM-301."
+  },
+  {
+    "id": "PA-029",
+    "regulator": "PMDA",
+    "country": "JP",
+    "answered_on": "2025-10-21",
+    "topic": "efficacy",
+    "question": "Describe the results in Asian patients.",
+    "answer": "In Asian patients (28.8% of the ITT population) the PFS hazard ratio was 0.45, consistent with the overall population."
+  },
+  {
+    "id": "PA-030",
+    "regulator": "Swissmedic",
+    "country": "CH",
+    "answered_on": "2026-03-18",
+    "topic": "clinical_pharmacology",
+    "question": "Is a dose adjustment needed in renal impairment?",
+    "answer": "No dose adjustment is needed for mild or moderate renal impairment (creatinine clearance 30 to 89 mL/min). Data in severe renal impairment are not available."
+  }
+]
