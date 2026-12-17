@@ -7,6 +7,7 @@ import logging
 from app.db.mongo import Document
 from app.db.qdrant import CollectionSpec, ensure_collection
 from app.documents.processing import index_records
+from app.precedents import index_precedents
 from app.resources import Resources
 from app.search.embeddings import Embedder
 from app.search.index import set_document_current
@@ -46,5 +47,6 @@ async def rebuild_qdrant(res: Resources, embedder: Embedder) -> dict[str, int]:
         logger.info(
             "rebuilt_document", extra={"document_id": str(doc["_id"]), "chunks": len(records)}
         )
-    # Precedent answers are added to their collection once approval exists (Phase 9).
-    return {"documents": documents, "chunks": chunks}
+    precedents = await res.db["precedents"].find({}).to_list(length=None)
+    await index_precedents(res, embedder, precedents)
+    return {"documents": documents, "chunks": chunks, "precedents": len(precedents)}

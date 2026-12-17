@@ -16,6 +16,8 @@ from app.letters.service import (
     split_question,
 )
 from app.letters.topics import TOPIC_LABELS, Topic
+from app.search.embeddings import get_embedder
+from app.search.retrieval import gather_evidence, passage_public, precedent_public
 from app.workflow import STATUSES, parse_question_id
 
 router = APIRouter(prefix="/api/questions", tags=["questions"])
@@ -104,6 +106,24 @@ async def get_question(request: Request, question_id: str, _: Reader) -> dict[st
     if q is None:
         raise AppError(404, "not_found", "Question not found.")
     return {"question": question_public(q)}
+
+
+@router.get("/{question_id}/evidence")
+async def evidence(request: Request, question_id: str, _: Reader) -> dict[str, Any]:
+    """Best passages from current dossier versions, and similar past answers."""
+    res = get_resources(request)
+    q = await res.db["questions"].find_one({"_id": parse_question_id(question_id)})
+    if q is None:
+        raise AppError(404, "not_found", "Question not found.")
+    found = await gather_evidence(res, get_embedder(res.settings), q["text"], q["product_id"])
+    return {
+        "passages": [passage_public(h) for h in found.passages],
+        "precedents": [precedent_public(h) for h in found.precedents],
+        "best_score": found.best_score,
+        "weak": found.weak,
+        "min_score": res.settings.evidence_min_score,
+        "timings_ms": found.timings_ms,
+    }
 
 
 @router.patch("/{question_id}")

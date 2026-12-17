@@ -75,6 +75,9 @@ INDEXES: dict[str, list[IndexModel]] = {
     "conflicts": [
         IndexModel([("question_id", ASCENDING), ("status", ASCENDING)], name="question_status"),
     ],
+    "precedents": [
+        IndexModel([("product_id", ASCENDING), ("country", ASCENDING)], name="product_country"),
+    ],
     "signatures": [
         IndexModel([("draft_id", ASCENDING)], name="draft"),
     ],

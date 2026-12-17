@@ -10,6 +10,7 @@ python -m app.cli prefetch-models   # download the local embedding models
 python -m app.cli rebuild-qdrant    # rebuild this app's Qdrant collections from MongoDB
 python -m app.cli llm-ping          # one real Groq call to each model (uses 2 requests)
 python -m app.cli upload-letters    # synthetic letters and the prepared FDA letters
+python -m app.cli import-precedents # past approved answers (data/synthetic/past_answers.json)
 """
 
 from __future__ import annotations
@@ -324,6 +325,27 @@ async def _upload_letters() -> int:
     return 0
 
 
+async def _import_precedents() -> int:
+    from app.precedents import import_precedents
+
+    settings = get_settings()
+    res = await _open_checked(settings)
+    if res is None:
+        return 2
+    path = PROJECT_ROOT / "data" / "synthetic" / "past_answers.json"
+    try:
+        await initialize_storage(res)
+        product_id = await ensure_product(res)
+        entries = json.loads(path.read_text(encoding="utf-8"))
+        inserted, indexed = await import_precedents(
+            res, get_embedder(settings), product_id, entries, Actor.system("import-precedents")
+        )
+    finally:
+        await res.close()
+    print(f"Past answers: {inserted} new, {indexed} indexed in Qdrant.")
+    return 0
+
+
 def _confirm_rebuild() -> bool:
     settings = get_settings()
     answer = input(
@@ -343,7 +365,10 @@ async def _rebuild() -> int:
         result = await rebuild_qdrant(res, get_embedder(settings))
     finally:
         await res.close()
-    print(f"Rebuilt: {result['documents']} documents, {result['chunks']} chunks.")
+    print(
+        f"Rebuilt: {result['documents']} documents, {result['chunks']} chunks, "
+        f"{result['precedents']} past answers."
+    )
     return 0
 
 
@@ -362,6 +387,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("prefetch-models", help="Download the local embedding models")
     sub.add_parser("llm-ping", help="One real Groq call to each model")
     sub.add_parser("upload-letters", help="Upload the synthetic and prepared FDA letters")
+    sub.add_parser("import-precedents", help="Import past approved answers")
     rebuild = sub.add_parser("rebuild-qdrant", help="Rebuild Qdrant from MongoDB")
     rebuild.add_argument("--yes", action="store_true", help="Do not ask for confirmation")
     args = parser.parse_args(argv)
@@ -378,6 +404,8 @@ def main(argv: list[str] | None = None) -> int:
         return asyncio.run(_upload_dossier())
     if args.command == "prefetch-models":
         return asyncio.run(_prefetch_models())
+    if args.command == "import-precedents":
+        return asyncio.run(_import_precedents())
     if args.command == "upload-letters":
         return asyncio.run(_upload_letters())
     if args.command == "llm-ping":

@@ -34,19 +34,25 @@ class Embedder(Protocol):
 
     def query_sparse(self, text: str) -> SparseVec: ...
 
+    def rerank(self, query: str, texts: Sequence[str]) -> list[float]: ...
+
 
 class FastEmbedder:
     """Loads the models on first use. Thread-safe loading; inference is CPU-bound, so call
     it from a worker thread (asyncio.to_thread)."""
 
-    def __init__(self, dense_model: str, sparse_model: str, cache_dir: Path) -> None:
+    def __init__(
+        self, dense_model: str, sparse_model: str, cache_dir: Path, reranker_model: str = ""
+    ) -> None:
         self.name = f"fastembed:{dense_model}+{sparse_model}"
         self._dense_name = dense_model
         self._sparse_name = sparse_model
+        self._reranker_name = reranker_model
         self._cache_dir = str(cache_dir)
         self._lock = threading.Lock()
         self._dense: Any = None
         self._sparse: Any = None
+        self._reranker: Any = None
 
     def _load(self) -> None:
         with self._lock:
@@ -75,6 +81,14 @@ class FastEmbedder:
         self._load()
         e = next(iter(self._sparse.query_embed(text)))
         return SparseVec(indices=e.indices.tolist(), values=e.values.tolist())
+
+    def rerank(self, query: str, texts: Sequence[str]) -> list[float]:
+        with self._lock:
+            if self._reranker is None:
+                from fastembed.rerank.cross_encoder import TextCrossEncoder
+
+                self._reranker = TextCrossEncoder(self._reranker_name, cache_dir=self._cache_dir)
+        return [float(s) for s in self._reranker.rerank(query, list(texts), batch_size=32)]
 
 
 _TOKEN = re.compile(r"[a-z0-9]+")
@@ -118,10 +132,15 @@ class FakeEmbedder:
     def query_sparse(self, text: str) -> SparseVec:
         return self._sparse(text)
 
+    def rerank(self, query: str, texts: Sequence[str]) -> list[float]:
+        """Share of query words found in the text (a stand-in for a cross-encoder)."""
+        words = set(_TOKEN.findall(query.lower()))
+        return [len(words & set(_TOKEN.findall(t.lower()))) / max(len(words), 1) for t in texts]
+
 
 @lru_cache(maxsize=4)
-def _fastembedder(dense: str, sparse: str, cache_dir: str) -> FastEmbedder:
-    return FastEmbedder(dense, sparse, Path(cache_dir))
+def _fastembedder(dense: str, sparse: str, cache_dir: str, reranker: str) -> FastEmbedder:
+    return FastEmbedder(dense, sparse, Path(cache_dir), reranker)
 
 
 def get_embedder(settings: Settings) -> Embedder:
@@ -129,4 +148,9 @@ def get_embedder(settings: Settings) -> Embedder:
         return FakeEmbedder(settings.dense_dim)
     if settings.embedder != "fastembed":
         raise ValueError(f"Unknown EMBEDDER setting: {settings.embedder!r}")
-    return _fastembedder(settings.dense_model, settings.sparse_model, str(settings.model_cache_dir))
+    return _fastembedder(
+        settings.dense_model,
+        settings.sparse_model,
+        str(settings.model_cache_dir),
+        settings.reranker_model,
+    )

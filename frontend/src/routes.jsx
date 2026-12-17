@@ -7,6 +7,7 @@ import { LoginPage } from './pages/LoginPage.jsx';
 import { LetterDetailPage } from './pages/LetterDetailPage.jsx';
 import { LettersPage } from './pages/LettersPage.jsx';
 import { QuestionsPage } from './pages/QuestionsPage.jsx';
+import { QuestionPage } from './pages/QuestionPage.jsx';
 import { NotFoundPage, RouteErrorPage } from './pages/ErrorPages.jsx';
 import { SectionPage } from './pages/SectionPage.jsx';
 import { StatusPage } from './pages/StatusPage.jsx';
@@ -35,6 +36,7 @@ export const routes = [
           { path: 'letters', element: <LettersPage /> },
           { path: 'letters/:id', element: <LetterDetailPage /> },
           { path: 'questions', element: <QuestionsPage /> },
+          { path: 'questions/:id', element: <QuestionPage /> },
           { path: 'documents', element: <DocumentsPage /> },
           { path: 'documents/:id', element: <DocumentDetailPage /> },
           { path: 'audit', element: <AuditPage /> },

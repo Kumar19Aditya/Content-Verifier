@@ -1,0 +1,181 @@
+{
+  "threshold": 0.44,
+  "balanced_accuracy": 0.8666666666666667,
+  "questions": [
+    {
+      "regulator": "FDA",
+      "number": 1,
+      "answerable": true,
+      "best": 7.280647277832031,
+      "text": "Provide the confirmed objective response rate by blinded independent central review for the ITT population of Study EXM-301, with its 95% confidence interval and the data cutoff date."
+    },
+    {
+      "regulator": "FDA",
+      "number": 2,
+      "answerable": true,
+      "best": 7.311040878295898,
+      "text": "Clarify the incidence of Grade 3 or higher hepatotoxicity in the EXM-301 safety population and describe the recommended liver test monitoring."
+    },
+    {
+      "regulator": "FDA",
+      "number": 3,
+      "answerable": false,
+      "best": -5.020262241363525,
+      "text": "Submit the final report of the thorough QT study, including the concentration-QTc analysis, within 30 days of this letter."
+    },
+    {
+      "regulator": "FDA",
+      "number": 4,
+      "answerable": false,
+      "best": 0.43503332138061523,
+      "text": "Provide the human abuse potential assessment for examplinib."
+    },
+    {
+      "regulator": "FDA",
+      "number": 5,
+      "answerable": true,
+      "best": 5.605033874511719,
+      "text": "Describe the effect of strong CYP3A4 inhibitors and inducers on examplinib exposure and the proposed dose modifications."
+    },
+    {
+      "regulator": "FDA",
+      "number": 6,
+      "answerable": true,
+      "best": 3.5776915550231934,
+      "text": "Provide the long-term stability data supporting the proposed tablet shelf life, including the storage condition."
+    },
+    {
+      "regulator": "FDA",
+      "number": 7,
+      "answerable": false,
+      "best": -5.687745094299316,
+      "text": "Provide the elemental impurities risk assessment according to ICH Q3D for the drug product."
+    },
+    {
+      "regulator": "FDA",
+      "number": 8,
+      "answerable": false,
+      "best": -6.314133644104004,
+      "text": "Provide the extractables and leachables study for the bottle and closure system."
+    },
+    {
+      "regulator": "FDA",
+      "number": 9,
+      "answerable": true,
+      "best": 6.022919654846191,
+      "text": "Confirm the recommended dosage and the dose reduction levels for adverse reactions proposed in section 2 of the prescribing information."
+    },
+    {
+      "regulator": "EMA",
+      "number": 1,
+      "answerable": true,
+      "best": 0.3571833372116089,
+      "text": "The applicant should justify the clinical relevance of the progression-free survival benefit given that overall survival data are immature, and present the current overall survival hazard ratio."
+    },
+    {
+      "regulator": "EMA",
+      "number": 2,
+      "answerable": false,
+      "best": -10.95576286315918,
+      "text": "The applicant should provide results of the carcinogenicity studies or a justification for their absence."
+    },
+    {
+      "regulator": "EMA",
+      "number": 3,
+      "answerable": true,
+      "best": 3.953500270843506,
+      "text": "Please discuss the risk of interstitial lung disease, including its incidence, fatal cases and the proposed management."
+    },
+    {
+      "regulator": "EMA",
+      "number": 4,
+      "answerable": false,
+      "best": 7.383699417114258,
+      "text": "Please provide data on the use of examplinib in patients with moderate or severe hepatic impairment."
+    },
+    {
+      "regulator": "EMA",
+      "number": 5,
+      "answerable": false,
+      "best": -6.30242919921875,
+      "text": "Please present the results of the drug interaction study with warfarin."
+    },
+    {
+      "regulator": "EMA",
+      "number": 6,
+      "answerable": true,
+      "best": 7.85123348236084,
+      "text": "Please describe the additional pharmacovigilance activities planned in the Risk Management Plan, including the post-authorisation safety study."
+    },
+    {
+      "regulator": "EMA",
+      "number": 7,
+      "answerable": true,
+      "best": 6.286351680755615,
+      "text": "Please state the commercial batch size of the drug substance and provide the process performance qualification results."
+    },
+    {
+      "regulator": "EMA",
+      "number": 8,
+      "answerable": false,
+      "best": -7.562429904937744,
+      "text": "Please provide the photostability study of the drug product according to ICH Q1B."
+    },
+    {
+      "regulator": "EMA",
+      "number": 9,
+      "answerable": true,
+      "best": 1.4099363088607788,
+      "text": "Please justify the specification limit for impurity EXM-IMP-A."
+    },
+    {
+      "regulator": "PMDA",
+      "number": 1,
+      "answerable": true,
+      "best": 5.198020935058594,
+      "text": "Explain the efficacy of examplinib in Asian patients in Study EXM-301, including the progression-free survival hazard ratio for this subgroup."
+    },
+    {
+      "regulator": "PMDA",
+      "number": 2,
+      "answerable": false,
+      "best": 1.5835191011428833,
+      "text": "Present the pharmacokinetics of examplinib in Japanese healthy volunteers."
+    },
+    {
+      "regulator": "PMDA",
+      "number": 3,
+      "answerable": true,
+      "best": 4.835808753967285,
+      "text": "Explain whether food affects the exposure of examplinib and how it should be taken."
+    },
+    {
+      "regulator": "PMDA",
+      "number": 4,
+      "answerable": true,
+      "best": 6.562375545501709,
+      "text": "Provide the incidence of adverse events leading to permanent discontinuation and the most common reasons."
+    },
+    {
+      "regulator": "PMDA",
+      "number": 5,
+      "answerable": false,
+      "best": -10.15679931640625,
+      "text": "Describe the plan for a post-marketing all-case surveillance in Japan."
+    },
+    {
+      "regulator": "PMDA",
+      "number": 6,
+      "answerable": true,
+      "best": 5.777947902679443,
+      "text": "Explain the median duration of response in EXM-301."
+    },
+    {
+      "regulator": "PMDA",
+      "number": 7,
+      "answerable": true,
+      "best": 3.7530980110168457,
+      "text": "Provide the polymorphic form of the drug substance and how it is controlled."
+    }
+  ]
+}

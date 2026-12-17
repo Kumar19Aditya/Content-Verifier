@@ -288,3 +288,17 @@ export function assignQuestion(id, assigneeId) {
     body: { assignee_id: assigneeId },
   });
 }
+
+export function fetchQuestion(id, { signal } = {}) {
+  return apiFetch(`/api/questions/${encodeURIComponent(id)}`, { signal });
+}
+
+export function fetchEvidence(id, { signal } = {}) {
+  return apiFetch(`/api/questions/${encodeURIComponent(id)}/evidence`, { signal });
+}
+
+export function fetchPageChunks(documentId, page, { signal } = {}) {
+  return apiFetch(`/api/documents/${encodeURIComponent(documentId)}/chunks?page=${page}`, {
+    signal,
+  });
+}

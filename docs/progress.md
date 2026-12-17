@@ -1,6 +1,6 @@
 # Progress
 
-Current phase: **Phases 4-12 in progress (user asked to build all remaining phases in one go)**
+Current phase: **Phase 7 next (Phases 1-6 complete)**
 
 - [x] Phase 0: Plan (approved 2026-12-17; MongoDB = private mongod, Qdrant = shared citelens container)
 - [x] Phase 1: Foundation
@@ -8,7 +8,7 @@ Current phase: **Phases 4-12 in progress (user asked to build all remaining phas
 - [x] Phase 3: Document upload and indexing
 - [x] Phase 4: Groq client
 - [x] Phase 5: Letter splitting
-- [ ] Phase 6: Evidence search
+- [x] Phase 6: Evidence search
 - [ ] Phase 7: Cited drafting
 - [ ] Phase 8: Contradiction warnings
 - [ ] Phase 9: Review, approval, and signature
@@ -105,3 +105,33 @@ Current phase: **Phases 4-12 in progress (user asked to build all remaining phas
   - synthetic letters: question precision 1.00, recall 1.00 (n=25); every question found verbatim; topic macro F1 0.78, with 3 topic errors listed
   - FDA letters: 155 questions (150 verbatim, 4 corrected to the OCR text, 1 not found and flagged)
   - main mistake: standard procedural paragraphs extracted as questions (for example all 8 "questions" of NDA 210168)
+- 2026-12-17: Phase 6 built:
+  - hybrid dense + BM25 search with RRF in code, a local cross-encoder reranker (ms-marco-MiniLM-L-12-v2) that keeps the best 6 passages, and product and current-version filters
+  - past answers (`precedents`) imported and searchable
+  - an evidence API, plus a question page with an evidence panel and a source drawer (page view, highlighted passage, link to the original PDF at that page)
+  - `eval/search_eval.py`
+
+## Phase 6 "Done when"
+
+- [x] Recall@10 measured on 59 labelled questions (`eval/reports/search.md`):
+
+  | Method | Recall@10 | MRR@10 |
+  |---|---|---|
+  | dense | 0.949 | 0.657 |
+  | BM25 | 1.000 | 0.742 |
+  | hybrid | 1.000 | 0.726 |
+  | hybrid + rerank | 0.966 | 0.823 |
+
+  The small dossier puts recall near its ceiling; MRR shows the reranking gain. Weak-evidence threshold 0.0: it refuses 7 of the 10 unanswerable and 0 of the 15 answerable letter questions in code.
+
+## Next session: continue from Phase 7
+
+Phases 7-12 are not built yet:
+- 7: cited drafting with quote and number checks, the support check, an answer editor, and the hidden-instruction test
+- 8: contradiction warnings
+- 9: review, approval, and signature, DOCX export, and the Playwright journey
+- 10: dashboard and data science
+- 11: the evaluation harness
+- 12: polish, backup and restore, README, compliance notes, and the demo script
+
+The frontend still needs a visual pass on the older Documents and Audit pages.

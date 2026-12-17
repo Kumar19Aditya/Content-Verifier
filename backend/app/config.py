@@ -75,6 +75,15 @@ class Settings(BaseSettings):
     dense_dim: int = 384
     sparse_model: str = "Qdrant/bm25"
     model_cache_dir: Path = PROJECT_ROOT / ".fastembed_cache"
+    reranker_model: str = "Xenova/ms-marco-MiniLM-L-12-v2"
+
+    # Search
+    search_candidates: int = 30  # per retriever, before fusion and reranking
+    evidence_keep: int = 6
+    rrf_k: int = 60
+    precedents_keep: int = 3
+    # Below this best reranker score, evidence is "weak" and drafting must refuse.
+    evidence_min_score: float = 0.0
 
     # Documents
     upload_dir: Path = PROJECT_ROOT / "data" / "uploads"
