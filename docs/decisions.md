@@ -77,3 +77,27 @@ The user chose to share the existing `citelens-qdrant` container: `QDRANT_URL=ht
   - The files cover a CSR synopsis, the Clinical Overview, the Summary of Clinical Safety, the RMP, the drug substance specification and stability, process validation, two versions of the Prescribing Information, and a Certificate of Analysis with a scanned page.
   - 5 contradictions are planted between documents, listed in `eval/answer_key/document_contradictions.json`.
   - The remaining planted contradictions (at least 3 between countries), the 30 past answers, and the 3 letters come with Phase 5, where letters and past answers first exist.
+
+## 2026-12-17: Phase 4 choices
+
+- **Groq docs checked on 17 December 2026** (structured outputs, reasoning, rate limits, models, errors):
+  - Strict mode supports both gpt-oss models. It requires every property in `required`, `additionalProperties: false`, and nullable fields written as `["type","null"]`.
+  - Structured outputs cannot be combined with streaming or tools.
+  - Reasoning effort is set with `reasoning_effort` (low, medium, high), and the output limit with `max_completion_tokens`. `include_reasoning=false` keeps reasoning text out of responses.
+  - Seen in a live response: reasoning tokens are counted inside `completion_tokens` (`completion_tokens_details.reasoning_tokens`), so reasoning uses the output budget.
+- **Strict schemas are generated from Pydantic models** (`app/llm/schema.py`):
+  - references are inlined, and every object is closed with `additionalProperties: false`
+  - Optional fields become a union with null, and `const` becomes `enum`
+  - the schema version is a hash of the generated schema, so it changes automatically when the model changes
+- **Per-task budgets:** the maximum output is 2,500 tokens for splitting, 1,500 for the support check, 1,800 for fact extraction, 2,200 for drafting, and 1,200 for judging a conflict. Prompt plus maximum output must stay at or below 6,000 tokens; above that the call is refused before anything is sent.
+- **Limiter:** fixed calendar-minute and UTC-day windows in `llm_usage`, reserved with a conditional `$inc` (atomic across processes) and corrected after the call.
+  - A daily 429 (or `retry-after` over 120 s) writes a block that all processes respect.
+  - When the per-minute budget is used, the call waits for the next minute (at most 5 waits).
+  - Groq's own windows may roll rather than reset at fixed times; any 429 is still handled.
+- **New collection `llm_calls`.** It records task, model, prompt version, tokens, reasoning tokens, latency, and outcome, with no prompt or document text. It is used for the Phase 11 operations metrics. The cache lives in `llm_cache`.
+- **`temperature=0`** for repeatability.
+- **Frontend design system:**
+  - `motion` (Motion for React, v15) for page transitions, the animated active nav pill, staggered cards, and toasts
+  - `lucide-react` icons, and Inter Variable (bundled locally, no network fonts)
+  - original inline SVG illustrations: the logo, the sign-in hero, empty states, errors, and 404
+  - `MotionConfig reducedMotion="user"`, plus a CSS rule that turns animation off when the OS asks for reduced motion

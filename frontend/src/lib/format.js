@@ -9,3 +9,7 @@ export function formatUtc(iso) {
   if (!iso) return '—';
   return `${new Date(iso).toISOString().slice(0, 16).replace('T', ' ')} UTC`;
 }
+
+export function shortModel(model) {
+  return model.replace('openai/', '').replace('gpt-oss-', 'oss-');
+}

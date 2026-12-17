@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 from typing import Any, Protocol
 
 from app.jobs.queue import Job, JobQueue
+from app.llm.errors import LLMOutputInvalidError, PromptTooLargeError, QuotaExhaustedError
 from app.resources import Resources
 from app.search.embeddings import Embedder
 
@@ -99,7 +100,12 @@ class JobRunner:
             raise
         except LeaseLostError:
             logger.warning("job_lease_lost", extra=log)
-        except PermanentJobError as exc:
+        except QuotaExhaustedError as exc:
+            await self.queue.wait_for_quota(job, self.worker_id, exc.resume_at, str(exc))
+            logger.warning(
+                "job_waiting_for_quota", extra={**log, "resume_at": exc.resume_at.isoformat()}
+            )
+        except (PermanentJobError, LLMOutputInvalidError, PromptTooLargeError) as exc:
             await self._failed(handler, job, str(exc), retryable=False, log=log)
         except Exception as exc:
             logger.exception("job_error", extra=log)

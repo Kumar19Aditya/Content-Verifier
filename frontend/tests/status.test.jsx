@@ -26,12 +26,19 @@ const readyBody = {
 };
 
 describe('system status page', () => {
+  it('shows a loading state while the check is running', async () => {
+    signedInAs(USERS.expert, { 'GET /health/ready': () => new Promise(() => {}) });
+    renderAt('/status');
+    const loading = await screen.findAllByText('Checking databases…');
+    expect(loading.length).toBeGreaterThan(0);
+    expect(loading[0].closest('[role=status]')).not.toBeNull();
+  });
+
   it('shows loading, then both databases when ready', async () => {
     const fetchMock = signedInAs(USERS.expert, {
       'GET /health/ready': () => jsonResponse(readyBody),
     });
     renderAt('/status');
-    expect(await screen.findByText('Checking databases…')).toBeInTheDocument();
     const mongo = await screen.findByRole('region', { name: 'MongoDB' });
     expect(within(mongo).getByText('supported')).toBeInTheDocument();
     expect(within(mongo).getByText('rs0')).toBeInTheDocument();

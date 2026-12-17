@@ -18,6 +18,7 @@ dependencies = [
     "pdfplumber>=0.11",
     "python-docx>=1.2",
     "python-multipart>=0.0.36",
+    "groq>=1.7,<2",
     "qdrant-client>=1.18,<1.19",  # must stay within one minor version of the Qdrant server (1.18)
 ]
 
@@ -59,7 +60,7 @@ module = ["tests.*"]
 disallow_untyped_calls = false  # tests call reportlab, which has no type hints
 
 [[tool.mypy.overrides]]
-module = ["qdrant_client.*", "fastembed.*", "pdfplumber.*", "docx.*", "reportlab.*"]
+module = ["qdrant_client.*", "groq.*", "fastembed.*", "pdfplumber.*", "docx.*", "reportlab.*"]
 follow_untyped_imports = true
 
 [tool.pytest.ini_options]

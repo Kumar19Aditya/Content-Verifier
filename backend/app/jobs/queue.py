@@ -6,8 +6,9 @@ the job again. Each claim counts as an attempt. After `max_attempts` the job fai
 clear reason instead of looping forever. Handlers must be idempotent, so re-running a job
 after a crash is safe.
 
-Job statuses: queued -> running -> succeeded | failed. (`waiting_for_quota` arrives with
-the Groq client.)
+Job statuses: queued -> running -> succeeded | failed. A job that needs the Groq API when
+the day's quota is used up becomes `waiting_for_quota` with a resume time; it is not lost and
+runs again automatically after that time, without using up an attempt.
 """
 
 from __future__ import annotations
@@ -26,7 +27,7 @@ from app.audit.chain import utc_now_ms
 from app.db.mongo import Document
 
 JOBS = "jobs"
-ACTIVE_STATUSES = ("queued", "running")
+ACTIVE_STATUSES = ("queued", "running", "waiting_for_quota")
 
 
 @dataclass(frozen=True)
@@ -111,7 +112,10 @@ class JobQueue:
         doc = await self.db[JOBS].find_one_and_update(
             {
                 "$or": [
-                    {"status": "queued", "run_after": {"$lte": now}},
+                    {
+                        "status": {"$in": ["queued", "waiting_for_quota"]},
+                        "run_after": {"$lte": now},
+                    },
                     {"status": "running", "lease_expires_at": {"$lt": now}},
                 ],
                 "$expr": {"$lt": ["$attempts", "$max_attempts"]},
@@ -215,6 +219,29 @@ class JobQueue:
         await self.db[JOBS].update_one(self._owned(job.id, worker_id), {"$set": update})
         return new_status
 
+    async def wait_for_quota(
+        self, job: Job, worker_id: str, resume_at: datetime, reason: str
+    ) -> None:
+        """Park the job until the quota resets, without counting the attempt."""
+        now = utc_now_ms()
+        await self.db[JOBS].update_one(
+            self._owned(job.id, worker_id),
+            {
+                "$set": {
+                    "status": "waiting_for_quota",
+                    "run_after": resume_at,
+                    "resume_at": resume_at,
+                    "error": reason,
+                    "lease_owner": None,
+                    "lease_expires_at": None,
+                    "progress.stage": "waiting_for_quota",
+                    "progress.message": f"Groq quota used up; resumes {resume_at.isoformat()}",
+                    "updated_at": now,
+                },
+                "$inc": {"attempts": -1},
+            },
+        )
+
     async def release(self, job: Job, worker_id: str) -> None:
         """Give a job back after a clean shutdown, without counting the attempt."""
         now = utc_now_ms()
@@ -290,6 +317,7 @@ def public_job(doc: Document) -> dict[str, Any]:
         "updated_at",
         "finished_at",
         "run_after",
+        "resume_at",
     )
     out: dict[str, Any] = {"id": str(doc["_id"])}
     out.update({k: doc.get(k) for k in keys})

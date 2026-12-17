@@ -7,7 +7,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.api import audit, auth, documents, health, jobs, products, users
+from app.api import audit, auth, documents, health, jobs, llm, products, users
 from app.config import Settings, get_settings
 from app.errors import install_error_handlers
 from app.logging_setup import configure_logging
@@ -42,6 +42,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(products.router)
     app.include_router(documents.router)
     app.include_router(jobs.router)
+    app.include_router(llm.router)
     return app
 
 

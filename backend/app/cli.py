@@ -8,6 +8,7 @@ python -m app.cli seed-product      # create the fictional product Examplinib
 python -m app.cli upload-dossier    # upload data/synthetic/dossier (same checks as the web)
 python -m app.cli prefetch-models   # download the local embedding models
 python -m app.cli rebuild-qdrant    # rebuild this app's Qdrant collections from MongoDB
+python -m app.cli llm-ping          # one real Groq call to each model (uses 2 requests)
 """
 
 from __future__ import annotations
@@ -229,6 +230,47 @@ async def _prefetch_models() -> int:
     return 0
 
 
+async def _llm_ping() -> int:
+    from app.llm.client import Task, build_llm_client
+    from app.llm.ping import PingOutput
+    from app.llm.prompts import load_prompt
+
+    settings = get_settings()
+    res = await _open_checked(settings)
+    if res is None:
+        return 2
+    try:
+        await initialize_storage(res)
+        client = build_llm_client(res.db, settings)
+        prompt = load_prompt("ping", 1)
+        for task in (Task.PING, Task.PING_LARGE):
+            result = await client.run(
+                task,
+                prompt,
+                PingOutput,
+                data={"note": "Connectivity check (no documents)."},
+                context={"source": "cli llm-ping"},
+            )
+            print(
+                json.dumps(
+                    {
+                        "model": result.model,
+                        "prompt": result.prompt_id,
+                        "cached": result.cached,
+                        "prompt_tokens": result.prompt_tokens,
+                        "completion_tokens": result.completion_tokens,
+                        "latency_ms": result.latency_ms,
+                        "output": result.output.model_dump(),
+                    },
+                    indent=2,
+                )
+            )
+        print(json.dumps(await client.limiter.usage(), indent=2, default=str))
+    finally:
+        await res.close()
+    return 0
+
+
 def _confirm_rebuild() -> bool:
     settings = get_settings()
     answer = input(
@@ -265,6 +307,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("seed-product", help="Create the fictional product Examplinib")
     sub.add_parser("upload-dossier", help="Upload the synthetic dossier for indexing")
     sub.add_parser("prefetch-models", help="Download the local embedding models")
+    sub.add_parser("llm-ping", help="One real Groq call to each model")
     rebuild = sub.add_parser("rebuild-qdrant", help="Rebuild Qdrant from MongoDB")
     rebuild.add_argument("--yes", action="store_true", help="Do not ask for confirmation")
     args = parser.parse_args(argv)
@@ -281,6 +324,8 @@ def main(argv: list[str] | None = None) -> int:
         return asyncio.run(_upload_dossier())
     if args.command == "prefetch-models":
         return asyncio.run(_prefetch_models())
+    if args.command == "llm-ping":
+        return asyncio.run(_llm_ping())
     if args.command == "rebuild-qdrant":
         if not args.yes and not _confirm_rebuild():
             print("Cancelled.")

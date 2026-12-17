@@ -1,12 +1,12 @@
 # Progress
 
-Current phase: **Phase 3: Document upload and indexing (complete, waiting for "next")**
+Current phase: **Phases 4-12 in progress (user asked to build all remaining phases in one go)**
 
 - [x] Phase 0: Plan (approved 2026-12-17; MongoDB = private mongod, Qdrant = shared citelens container)
 - [x] Phase 1: Foundation
 - [x] Phase 2: Login, roles, and audit trail
 - [x] Phase 3: Document upload and indexing
-- [ ] Phase 4: Groq client
+- [x] Phase 4: Groq client
 - [ ] Phase 5: Letter splitting
 - [ ] Phase 6: Evidence search
 - [ ] Phase 7: Cited drafting
@@ -70,3 +70,23 @@ Current phase: **Phase 3: Document upload and indexing (complete, waiting for "n
   - Afterwards there are 839 chunks with unique positions in MongoDB, 839 points in Qdrant, and exactly one `document.processed` audit event.
   - A second test shows that a clean stop hands the job back without using an attempt.
   - These tests use the fake embedder so that they run fast. The real-model path was shown separately by indexing the dossier.
+
+- 2026-12-17: The user asked to build all remaining phases and a production-grade frontend (animations, illustrations) without stopping between phases.
+- 2026-12-17: Phase 4 built:
+  - `LLMClient` with strict structured outputs, a shared MongoDB limiter, a cache, one retry on invalid output, 429 handling, `waiting_for_quota` jobs, a call log, and `FakeTransport`
+  - the Groq usage panel
+  - a new design system (motion, icons, illustrations, toasts, skeleton loaders)
+
+## Phase 4 "Done when"
+
+- [x] Tests cover 429 responses, daily quota exhaustion and resume, invalid JSON, and two processes sharing the limiter. `tests/test_llm.py` (17 tests, no real API calls) covers:
+  - a 429 waits `retry-after` and then succeeds
+  - a daily 429 blocks the model for every client
+  - the local daily budget runs out, with the resume time at the next UTC midnight
+  - a job parks as `waiting_for_quota` (its attempt is not counted) and resumes to success
+  - invalid JSON is retried once, and fails clearly the second time
+  - two OS processes compete for a limit of 25 and are granted exactly 25 between them
+- [x] One real call to each model: `python -m app.cli llm-ping`. Both models returned valid strict JSON:
+  - `openai/gpt-oss-20b`: 278 prompt tokens, 58 completion tokens (8 reasoning), 788 ms
+  - `openai/gpt-oss-120b`: 278 prompt tokens, 88 completion tokens (32 reasoning), 820 ms
+  - the usage panel showed the calls counted in today's totals

@@ -89,6 +89,10 @@ INDEXES: dict[str, list[IndexModel]] = {
         ),
         IndexModel([("expires_at", ASCENDING)], expireAfterSeconds=0, name="expires_ttl"),
     ],
+    "llm_calls": [
+        IndexModel([("at", DESCENDING)], name="at"),
+        IndexModel([("task", ASCENDING), ("at", DESCENDING)], name="task_at"),
+    ],
     "llm_cache": [
         IndexModel([("key", ASCENDING)], unique=True, name="key_unique"),
     ],

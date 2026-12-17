@@ -1,6 +1,8 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
 import { RouterProvider, createMemoryRouter } from 'react-router';
+import { MotionConfig } from 'motion/react';
+import { ToastProvider } from '../src/components/ui/Toast.jsx';
 import { vi } from 'vitest';
 import { createQueryClient } from '../src/lib/queryClient.js';
 import { routes } from '../src/routes.jsx';
@@ -11,7 +13,11 @@ export function renderAt(path) {
   const router = createMemoryRouter(routes, { initialEntries: [path] });
   const view = render(
     <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
+      <MotionConfig reducedMotion="always">
+        <ToastProvider>
+          <RouterProvider router={router} />
+        </ToastProvider>
+      </MotionConfig>
     </QueryClientProvider>,
   );
   return { ...view, router, queryClient };

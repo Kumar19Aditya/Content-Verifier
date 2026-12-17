@@ -179,3 +179,7 @@ export async function uploadDocument({ file, productId, docType, title }) {
     requestId: err.request_id ?? null,
   });
 }
+
+export function fetchLlmUsage({ signal } = {}) {
+  return apiFetch('/api/llm/usage', { signal });
+}
