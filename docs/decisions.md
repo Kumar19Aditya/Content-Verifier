@@ -34,3 +34,16 @@ The user chose to share the existing `citelens-qdrant` container: `QDRANT_URL=ht
 - **Startup creates indexes and collections idempotently.** It never drops or changes anything that exists. An existing Qdrant collection with the wrong layout is reported, not changed.
 - **`dev.py` stops children by PID.** Each child gets its own process group; dev.py sends CTRL_BREAK on Windows (SIGTERM elsewhere), waits 10 s, and only then uses `taskkill /T /F /PID`. The private mongod is stopped with the `shutdown` command after confirming its data folder is this project's.
 - **The uvicorn server runs without `--reload`** so stop signals are reliable. Restart `dev.py` after backend changes.
+
+## 2026-12-17: Phase 2 choices
+
+- **One role per user.** The spec names four distinct roles, and nothing needs a user to hold two. Who may do what lives in one table, `app/auth/permissions.py`, and a test compares it with an independently written copy of the intended policy. Admin cannot approve or sign.
+- **Server-side sessions.** Only the SHA-256 hash of a random 256-bit token is stored. Sessions have a 30-minute sliding idle timeout and an 8-hour absolute limit (both settings). They are deleted on logout and on any role, active, or password change for that user.
+- **CSRF: a session-bound token plus an Origin check.** The token is sent in a readable `ha_csrf` cookie and must come back in `X-CSRF-Token` on POST, PUT, PATCH and DELETE, compared in constant time. State-changing requests with a foreign `Origin` are refused, which also covers login CSRF. Session cookies are SameSite=Strict.
+- **Audit chain head in `audit_head`.** A single document holds the last sequence number and hash. Each audited transaction reads and updates it, so concurrent writers hit a write conflict, and PyMongo's `with_transaction` retries the loser on the new head. Tested with 20 concurrent writers: contiguous sequence, valid chain. This collection is not in the plan's list; it exists only for the chain.
+- **Hashes use millisecond-truncated UTC times and canonical JSON** (sorted keys) of normalized values, because MongoDB stores dates to the millisecond. Keys such as `password_hash` are redacted before hashing and storing.
+- **Sign-ins, failed sign-ins and sign-outs are audited too.** This is useful for Part 11-style review; failed attempts record the reason (unknown email, wrong password, inactive).
+- **Demo passwords go to a git-ignored file**, `data/demo_users.txt`, not to the console, following the rule against printing secrets.
+- **FastAPI 0.168 change:** `app.routes` no longer lists routes from included routers (they are wrapped in `_IncludedRouter`). The route-coverage test uses `fastapi.routing.iter_route_contexts`, and also checks that it finds at least 9 `/api` routes, so it can never pass vacuously. The first version of the test did pass vacuously; this was caught and fixed.
+- **Dependencies use the `Annotated` style** (`user: Admin`), as current FastAPI recommends.
+- **Frontend sign-out keeps the live "me" query.** Clearing the whole query cache orphaned the components watching it, so sign-out did not return to the sign-in page. A test caught this. Now only other cached data is removed.

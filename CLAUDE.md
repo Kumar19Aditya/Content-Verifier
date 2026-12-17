@@ -55,6 +55,8 @@ Run from the project folder. Scripts switch to `.venv` by themselves.
 - Read-only connection check: `cd backend && ../.venv/Scripts/python -m app.cli check`
 - Create indexes and Qdrant collections: `cd backend && ../.venv/Scripts/python -m app.cli init`
 - Private MongoDB: `python scripts/mongo_local.py start|status|stop`
+- Demo users (one per role; passwords written to `data/demo_users.txt`, git-ignored): `cd backend && ../.venv/Scripts/python -m app.cli seed-demo-users` (`--reset-passwords` to rotate)
+- Verify audit hash chain: `cd backend && ../.venv/Scripts/python -m app.cli verify-audit`
 - Evaluation: added in Phase 11.
 
 Local setup: MongoDB for this app is a private `mongod` (replica set `rs0`, data in `data/mongo/`) started by `dev.py`. The user's MongoDB service on 27017 is never used or changed. Qdrant is the shared `citelens-qdrant` container on 6343. Use only `ha_copilot_*` collections there. `qdrant-client` is pinned to 1.18.x to match the server.

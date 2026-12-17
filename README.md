@@ -4,7 +4,7 @@ Helps a drug company answer questions from health authorities (FDA, EMA, and oth
 
 Runs only on your own computer. Use only public or synthetic documents: text is sent to the Groq API.
 
-Status: Phase 1 (foundation). See `docs/progress.md`.
+Status: Phase 2 (login, roles, and audit trail). See `docs/progress.md`.
 
 ## Requirements
 
@@ -59,11 +59,33 @@ python scripts/mongo_local.py start | status | stop
 | Connection check (read-only) | `cd backend` then `..\.venv\Scripts\python -m app.cli check` |
 | Create indexes and Qdrant collections | `cd backend` then `..\.venv\Scripts\python -m app.cli init` (the API also does this at startup) |
 | Private MongoDB | `python scripts/mongo_local.py start` / `status` / `stop` |
+| Create demo users (one per role) | `cd backend` then `..\.venv\Scripts\python -m app.cli seed-demo-users`. Passwords go to `data/demo_users.txt` (ignored by git). Add `--reset-passwords` to rotate them. |
+| Verify the audit trail | `cd backend` then `..\.venv\Scripts\python -m app.cli verify-audit` (or **Audit log → Verify chain** as admin) |
 
 Addresses:
 - App: http://localhost:5173
 - API: http://127.0.0.1:8000, with API docs at `/docs`
 - Health: `/health/live` and `/health/ready`
+
+## Signing in and roles
+
+The app starts empty. Run `seed-demo-users` once, then sign in at http://localhost:5173 with an account from `data/demo_users.txt`.
+
+| Role | Can |
+|---|---|
+| Coordinator | upload letters and documents, edit and assign questions, export |
+| Expert | generate and edit drafts, submit them, resolve conflicts, comment |
+| Approver | approve, reject, sign, resolve conflicts, comment, export |
+| Admin | manage users, read and verify the audit log |
+
+How sessions work:
+- They expire after 30 minutes of inactivity, and after 8 hours in any case.
+- The session cookie is HttpOnly and SameSite=Strict. Its Secure flag is off for local http; set `COOKIE_SECURE=true` if you serve the app over https.
+- Every change request needs the CSRF token, and requests from other sites are refused.
+
+How the audit trail works:
+- Every change to regulated data, including sign-ins and failed sign-ins, writes an audit event in the same database transaction as the change.
+- Each event links to the hash of the event before it, so editing, deleting, or inserting an event is detected.
 
 ## Troubleshooting
 
