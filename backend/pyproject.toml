@@ -1,0 +1,59 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ha-copilot-backend"
+version = "0.1.0"
+description = "Health Authority Question Response Copilot - backend"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.168",
+    "uvicorn[standard]>=0.58",
+    "pydantic>=2.14",
+    "pydantic-settings>=2.16",
+    "pymongo>=4.20",
+    "qdrant-client>=1.18,<1.19",  # must stay within one minor version of the Qdrant server (1.18)
+]
+
+[project.optional-dependencies]
+dev = [
+    "httpx>=0.29",
+    "pytest>=9.2",
+    "pytest-asyncio>=1.5",
+    "ruff>=0.17",
+    "mypy>=2.5",
+]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.setuptools.package-data]
+app = ["prompts/*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "ASYNC", "RUF"]
+ignore = ["S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S105", "S106"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+files = ["app", "worker.py", "tests"]
+
+[[tool.mypy.overrides]]
+module = ["qdrant_client.*"]
+follow_untyped_imports = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+testpaths = ["tests"]

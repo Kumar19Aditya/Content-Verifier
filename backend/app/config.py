@@ -1,0 +1,75 @@
+"""Application settings, read from the project-root `.env` file and the environment."""
+
+from __future__ import annotations
+
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic import BaseModel, Field, SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+
+class ModelLimits(BaseModel):
+    """Groq free-plan limits for one model. Kept in settings because they can change."""
+
+    requests_per_minute: int = 10
+    requests_per_day: int = 100
+    tokens_per_minute: int = 8_000
+    tokens_per_day: int = 200_000
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=PROJECT_ROOT / ".env",
+        env_file_encoding="utf-8",
+        env_nested_delimiter="__",
+        extra="ignore",
+    )
+
+    # Secrets and connections
+    groq_api_key: SecretStr | None = None
+    mongodb_uri: str = "mongodb://127.0.0.1:27018/?replicaSet=rs0"
+    mongodb_db: str = "ha_copilot"
+    qdrant_url: str = "http://127.0.0.1:6343"
+    qdrant_api_key: SecretStr | None = None
+    qdrant_prefix: str = "ha_copilot_"
+
+    # Private local mongod started by scripts/dev.py
+    mongod_path: str = ""
+    mongod_port: int = 27018
+    mongod_replset: str = "rs0"
+    mongod_data_dir: Path = PROJECT_ROOT / "data" / "mongo"
+
+    # Server
+    api_host: str = "127.0.0.1"
+    api_port: int = 8000
+    frontend_origin: str = "http://localhost:5173"
+    cookie_secure: bool = False
+    log_level: str = "INFO"
+
+    # Groq
+    llm_model_small: str = "openai/gpt-oss-20b"
+    llm_model_large: str = "openai/gpt-oss-120b"
+    llm_max_call_tokens: int = 6_000
+    groq_limits_small: ModelLimits = Field(default_factory=ModelLimits)
+    groq_limits_large: ModelLimits = Field(default_factory=ModelLimits)
+
+    # Embeddings
+    dense_model: str = "BAAI/bge-small-en-v1.5"
+    dense_dim: int = 384
+    sparse_model: str = "Qdrant/bm25"
+
+    @property
+    def qdrant_chunks_collection(self) -> str:
+        return f"{self.qdrant_prefix}dossier_chunks"
+
+    @property
+    def qdrant_precedents_collection(self) -> str:
+        return f"{self.qdrant_prefix}precedent_answers"
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
