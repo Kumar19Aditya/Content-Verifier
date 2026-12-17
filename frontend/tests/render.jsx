@@ -33,6 +33,14 @@ export const USERS = {
     active: true,
     permissions: ['audit.read', 'users.manage', 'workspace.read'],
   },
+  coordinator: {
+    id: 'c1',
+    email: 'coordinator@example.test',
+    name: 'Casey Coordinator',
+    role: 'coordinator',
+    active: true,
+    permissions: ['document.upload', 'product.manage', 'workspace.read'],
+  },
   expert: {
     id: 'e1',
     email: 'expert@example.test',

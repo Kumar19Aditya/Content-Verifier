@@ -14,6 +14,10 @@ dependencies = [
     "pydantic-settings>=2.16",
     "pymongo>=4.20",
     "argon2-cffi>=25.1",
+    "fastembed>=0.10,<0.11",
+    "pdfplumber>=0.11",
+    "python-docx>=1.2",
+    "python-multipart>=0.0.36",
     "qdrant-client>=1.18,<1.19",  # must stay within one minor version of the Qdrant server (1.18)
 ]
 
@@ -24,6 +28,7 @@ dev = [
     "pytest-asyncio>=1.5",
     "ruff>=0.17",
     "mypy>=2.5",
+    "reportlab>=5.1",
 ]
 
 [tool.setuptools.packages.find]
@@ -50,7 +55,11 @@ plugins = ["pydantic.mypy"]
 files = ["app", "worker.py", "tests"]
 
 [[tool.mypy.overrides]]
-module = ["qdrant_client.*"]
+module = ["tests.*"]
+disallow_untyped_calls = false  # tests call reportlab, which has no type hints
+
+[[tool.mypy.overrides]]
+module = ["qdrant_client.*", "fastembed.*", "pdfplumber.*", "docx.*", "reportlab.*"]
 follow_untyped_imports = true
 
 [tool.pytest.ini_options]

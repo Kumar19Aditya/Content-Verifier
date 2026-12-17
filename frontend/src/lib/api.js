@@ -108,3 +108,74 @@ export function fetchAuditEvents({ beforeSeq = null, action = '', limit = 50, si
 export function verifyAudit() {
   return apiFetch('/api/audit/verify');
 }
+
+export function fetchProducts({ signal } = {}) {
+  return apiFetch('/api/products', { signal });
+}
+
+export function createProduct({ name, description }) {
+  return apiFetch('/api/products', { method: 'POST', body: { name, description } });
+}
+
+export function fetchDocumentTypes({ signal } = {}) {
+  return apiFetch('/api/documents/types', { signal });
+}
+
+export function fetchDocuments({ productId = '', currentOnly = false, signal } = {}) {
+  const params = new URLSearchParams();
+  if (productId) params.set('product_id', productId);
+  if (currentOnly) params.set('current_only', 'true');
+  return apiFetch(`/api/documents?${params}`, { signal });
+}
+
+export function fetchDocument(id, { signal } = {}) {
+  return apiFetch(`/api/documents/${encodeURIComponent(id)}`, { signal });
+}
+
+export function fetchChunks(id, { signal } = {}) {
+  return apiFetch(`/api/documents/${encodeURIComponent(id)}/chunks`, { signal });
+}
+
+export function reprocessDocument(id, reason) {
+  return apiFetch(`/api/documents/${encodeURIComponent(id)}/reprocess`, {
+    method: 'POST',
+    body: { reason },
+  });
+}
+
+/** Multipart upload (no JSON body), with the CSRF header like other changes. */
+export async function uploadDocument({ file, productId, docType, title }) {
+  const form = new FormData();
+  form.append('file', file);
+  form.append('product_id', productId);
+  form.append('doc_type', docType);
+  if (title) form.append('title', title);
+  const headers = {};
+  const csrf = readCookie(CSRF_COOKIE);
+  if (csrf) headers['X-CSRF-Token'] = csrf;
+  let response;
+  try {
+    response = await fetch('/api/documents', {
+      method: 'POST',
+      body: form,
+      headers,
+      credentials: 'same-origin',
+    });
+  } catch {
+    throw new ApiError({
+      status: 0,
+      code: 'network_error',
+      message: 'Cannot reach the backend. Is it running?',
+    });
+  }
+  const data = await parseBody(response);
+  if (response.ok) return data;
+  const err = data?.error ?? {};
+  throw new ApiError({
+    status: response.status,
+    code: err.code ?? 'http_error',
+    message: err.message ?? `Upload failed with status ${response.status}.`,
+    details: err.details ?? null,
+    requestId: err.request_id ?? null,
+  });
+}

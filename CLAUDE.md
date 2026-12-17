@@ -57,6 +57,10 @@ Run from the project folder. Scripts switch to `.venv` by themselves.
 - Private MongoDB: `python scripts/mongo_local.py start|status|stop`
 - Demo users (one per role; passwords written to `data/demo_users.txt`, git-ignored): `cd backend && ../.venv/Scripts/python -m app.cli seed-demo-users` (`--reset-passwords` to rotate)
 - Verify audit hash chain: `cd backend && ../.venv/Scripts/python -m app.cli verify-audit`
+- Synthetic dossier: `python scripts/make_synthetic.py` (writes `data/synthetic/dossier/` and `eval/answer_key/`), then `cd backend && ../.venv/Scripts/python -m app.cli upload-dossier` (creates the Examplinib product and queues every file; the worker indexes them)
+- Download embedding models ahead of time: `cd backend && ../.venv/Scripts/python -m app.cli prefetch-models`
+- Rebuild Qdrant from MongoDB: `cd backend && ../.venv/Scripts/python -m app.cli rebuild-qdrant` (asks for confirmation; touches only `ha_copilot_*` collections)
+- Tests use `EMBEDDER=fake` (no model downloads) and throwaway databases; `tests/test_worker_crash.py` starts real worker processes and kills one mid-job.
 - Evaluation: added in Phase 11.
 
 Local setup: MongoDB for this app is a private `mongod` (replica set `rs0`, data in `data/mongo/`) started by `dev.py`. The user's MongoDB service on 27017 is never used or changed. Qdrant is the shared `citelens-qdrant` container on 6343. Use only `ha_copilot_*` collections there. `qdrant-client` is pinned to 1.18.x to match the server.

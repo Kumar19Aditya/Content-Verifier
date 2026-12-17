@@ -31,6 +31,11 @@ INDEXES: dict[str, list[IndexModel]] = {
             name="product_file_hash_unique",
         ),
         IndexModel([("product_id", ASCENDING), ("status", ASCENDING)], name="product_status"),
+        IndexModel(
+            [("product_id", ASCENDING), ("title_key", ASCENDING), ("version", ASCENDING)],
+            unique=True,
+            name="product_title_version_unique",
+        ),
     ],
     "chunks": [
         IndexModel(

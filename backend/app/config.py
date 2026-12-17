@@ -68,10 +68,27 @@ class Settings(BaseSettings):
     groq_limits_small: ModelLimits = Field(default_factory=ModelLimits)
     groq_limits_large: ModelLimits = Field(default_factory=ModelLimits)
 
-    # Embeddings
+    # Embeddings ("fastembed" runs the real local models; "fake" is a deterministic
+    # stand-in used only by automated tests)
+    embedder: str = "fastembed"
     dense_model: str = "BAAI/bge-small-en-v1.5"
     dense_dim: int = 384
     sparse_model: str = "Qdrant/bm25"
+    model_cache_dir: Path = PROJECT_ROOT / ".fastembed_cache"
+
+    # Documents
+    upload_dir: Path = PROJECT_ROOT / "data" / "uploads"
+    max_upload_mb: int = 25
+    max_docx_uncompressed_mb: int = 200
+    chunk_target_tokens: int = 350
+    chunk_overlap_tokens: int = 40
+    chunk_max_table_tokens: int = 700
+
+    # Jobs
+    job_lease_seconds: int = 60
+    job_max_attempts: int = 3
+    job_poll_seconds: float = 1.0
+    job_retry_base_seconds: float = 5.0
 
     @property
     def qdrant_chunks_collection(self) -> str:

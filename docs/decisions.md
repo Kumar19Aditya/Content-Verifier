@@ -47,3 +47,33 @@ The user chose to share the existing `citelens-qdrant` container: `QDRANT_URL=ht
 - **FastAPI 0.168 change:** `app.routes` no longer lists routes from included routers (they are wrapped in `_IncludedRouter`). The route-coverage test uses `fastapi.routing.iter_route_contexts`, and also checks that it finds at least 9 `/api` routes, so it can never pass vacuously. The first version of the test did pass vacuously; this was caught and fixed.
 - **Dependencies use the `Annotated` style** (`user: Admin`), as current FastAPI recommends.
 - **Frontend sign-out keeps the live "me" query.** Clearing the whole query cache orphaned the components watching it, so sign-out did not return to the sign-in page. A test caught this. Now only other cached data is removed.
+
+## 2026-12-17: Phase 3 choices
+
+- **Job queue in MongoDB with leases.**
+  - Claiming a job is a single atomic `find_one_and_update`, and it counts as one attempt.
+  - Workers send heartbeats every lease/3 (lease: 60 s).
+  - If a worker dies, its lease expires and another worker claims the job again.
+  - After `job_max_attempts` (3) the job fails with a clear reason instead of looping forever.
+  - Retries back off exponentially, starting at 5 s.
+  - A clean stop (Ctrl+C or CTRL_BREAK) hands the job back without using an attempt.
+  - Unreadable files raise `PermanentJobError` and are not retried.
+- **Indexing can safely run more than once.**
+  - Chunks are replaced in one transaction.
+  - Qdrant point IDs are UUIDv5 values derived from (document, position).
+  - Points left over from a longer earlier run are deleted.
+  - Chunk writes are not audited, because chunks are derived data; the `document.processed` event records the chunk and page counts.
+- **Versions.** The same product and the same normalised title make a new version. A version becomes current only when indexed, and only if no newer ready version exists. The old version is then marked superseded in MongoDB and in the Qdrant payload (`is_current`), so search can filter to current versions.
+- **Exact duplicates** (same product, same SHA-256) are refused with 409 and a link to the existing document. A unique index also guards against two simultaneous uploads.
+- **Files are stored by content hash** in `data/uploads/<sha256>.<ext>` (ignored by git).
+- **Active-content check parses the PDF.** The first version searched the raw bytes for `/JS` and the like. Uploading the real synthetic dossier showed that this wrongly rejected a PDF with a scanned image, because the compressed image data contained `/JS` by chance. It now parses every PDF object with pdfminer, including compressed object streams, and checks the actual dictionary keys and action types. A regression test covers it.
+- **Page headers and footers** (lines near the top or bottom edge that repeat on at least half the pages) are dropped from PDF text. Headings are found by font size, or by bold short lines; a heading that wraps onto two lines is merged.
+- **Pages without text** (fewer than 20 characters after removing headers and footers) are listed on the document, with a warning that says whether they hold only images (likely scanned). A PDF with no text at all fails with "run OCR first". The app does not run OCR.
+- **Token counts are estimated** (the larger of words × 4/3 and characters / 4), deliberately on the high side. The Groq client in Phase 4 may switch to an exact tokenizer.
+- **Embeddings:** FastEmbed 0.10. The models are cached in `.fastembed_cache/` (ignored by git), and the embedding text is "title > heading path" plus the passage. Tests use `EMBEDDER=fake`, a deterministic hashed bag of words, so they never download models.
+- **Qdrant payload index types.** `version` and `position` became INTEGER, and `is_current` (BOOL) and `doc_type` were added. Startup migrates the index types on this app's own collections; this was verified on the live `ha_copilot_dossier_chunks`.
+- **New permission `product.manage` (coordinator)**, for creating products.
+- **Synthetic dossier:** 9 files for the fictional Examplinib, with a SYNTHETIC banner on every page.
+  - The files cover a CSR synopsis, the Clinical Overview, the Summary of Clinical Safety, the RMP, the drug substance specification and stability, process validation, two versions of the Prescribing Information, and a Certificate of Analysis with a scanned page.
+  - 5 contradictions are planted between documents, listed in `eval/answer_key/document_contradictions.json`.
+  - The remaining planted contradictions (at least 3 between countries), the 30 past answers, and the 3 letters come with Phase 5, where letters and past answers first exist.

@@ -17,6 +17,7 @@ class Action(StrEnum):
     # Reading the workspace (letters, questions, documents, drafts, evidence, dashboard)
     WORKSPACE_READ = "workspace.read"
     # Coordinator
+    PRODUCT_MANAGE = "product.manage"
     DOCUMENT_UPLOAD = "document.upload"
     LETTER_UPLOAD = "letter.upload"
     QUESTION_EDIT = "question.edit"
@@ -42,6 +43,7 @@ ALL_ROLES = frozenset(Role)
 
 PERMISSIONS: dict[Action, frozenset[Role]] = {
     Action.WORKSPACE_READ: ALL_ROLES,
+    Action.PRODUCT_MANAGE: frozenset({Role.COORDINATOR}),
     Action.DOCUMENT_UPLOAD: frozenset({Role.COORDINATOR}),
     Action.LETTER_UPLOAD: frozenset({Role.COORDINATOR}),
     Action.QUESTION_EDIT: frozenset({Role.COORDINATOR}),

@@ -1,6 +1,8 @@
 import { Layout } from './components/Layout.jsx';
 import { RequireAuth } from './components/RequireAuth.jsx';
 import { AuditPage } from './pages/AuditPage.jsx';
+import { DocumentDetailPage } from './pages/DocumentDetailPage.jsx';
+import { DocumentsPage } from './pages/DocumentsPage.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
 import { NotFoundPage, RouteErrorPage } from './pages/ErrorPages.jsx';
 import { SectionPage } from './pages/SectionPage.jsx';
@@ -49,17 +51,8 @@ export const routes = [
               />
             ),
           },
-          {
-            path: 'documents',
-            element: (
-              <SectionPage
-                title="Documents"
-                description="The dossier documents that answers cite."
-                emptyTitle="No documents yet"
-                emptyMessage="Uploaded PDF and DOCX documents will appear here with their processing status."
-              />
-            ),
-          },
+          { path: 'documents', element: <DocumentsPage /> },
+          { path: 'documents/:id', element: <DocumentDetailPage /> },
           { path: 'audit', element: <AuditPage /> },
           { path: 'status', element: <StatusPage /> },
           { path: '*', element: <NotFoundPage /> },

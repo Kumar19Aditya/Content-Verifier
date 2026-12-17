@@ -42,9 +42,13 @@ async def test_qdrant_collection_create_then_exists(test_settings: Settings) -> 
             "product_id",
             "document_id",
             "version",
+            "position",
+            "is_current",
+            "doc_type",
             "topic",
             "country",
         }
+        assert info.payload_schema["version"].data_type == models.PayloadSchemaType.INTEGER
     finally:
         await client.close()
 

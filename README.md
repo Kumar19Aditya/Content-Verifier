@@ -4,7 +4,7 @@ Helps a drug company answer questions from health authorities (FDA, EMA, and oth
 
 Runs only on your own computer. Use only public or synthetic documents: text is sent to the Groq API.
 
-Status: Phase 2 (login, roles, and audit trail). See `docs/progress.md`.
+Status: Phase 3 (document upload and indexing). See `docs/progress.md`.
 
 ## Requirements
 
@@ -60,6 +60,10 @@ python scripts/mongo_local.py start | status | stop
 | Create indexes and Qdrant collections | `cd backend` then `..\.venv\Scripts\python -m app.cli init` (the API also does this at startup) |
 | Private MongoDB | `python scripts/mongo_local.py start` / `status` / `stop` |
 | Create demo users (one per role) | `cd backend` then `..\.venv\Scripts\python -m app.cli seed-demo-users`. Passwords go to `data/demo_users.txt` (ignored by git). Add `--reset-passwords` to rotate them. |
+| Generate the synthetic dossier | `python scripts/make_synthetic.py` |
+| Load the dossier into the app | `cd backend` then `..\.venv\Scripts\python -m app.cli upload-dossier` (the worker indexes it; watch **Documents**) |
+| Download embedding models (about 100 MB, once) | `cd backend` then `..\.venv\Scripts\python -m app.cli prefetch-models` |
+| Rebuild Qdrant from MongoDB | `cd backend` then `..\.venv\Scripts\python -m app.cli rebuild-qdrant` |
 | Verify the audit trail | `cd backend` then `..\.venv\Scripts\python -m app.cli verify-audit` (or **Audit log → Verify chain** as admin) |
 
 Addresses:
@@ -87,6 +91,25 @@ How the audit trail works:
 - Every change to regulated data, including sign-ins and failed sign-ins, writes an audit event in the same database transaction as the change.
 - Each event links to the hash of the event before it, so editing, deleting, or inserting an event is detected.
 
+## Documents and indexing
+
+Coordinators upload PDF and DOCX files on the **Documents** page, or load the synthetic dossier with `upload-dossier`. Each upload goes through these steps:
+
+1. **Checks:**
+   - The file must be 25 MB or smaller.
+   - The extension, the declared type, and the file's actual content must agree.
+   - The file is refused if it is encrypted, if it contains PDF JavaScript, launch actions, or embedded files, or if it is a DOCX with macros or a suspicious compression ratio (a zip bomb).
+2. **Duplicates and versions:**
+   - Uploading the exact same file again is refused, with a link to the existing copy.
+   - A different file with the same title becomes a new version. It replaces the old version as "current" only once it has been indexed.
+3. **Indexing by the worker:**
+   - It extracts text with page numbers, headings, and tables, and reports pages that have no text (scanned) instead of skipping them silently.
+   - It splits the text into sections of about 350 tokens, keeping each table together with its heading.
+   - It stores the passages in MongoDB and indexes them in Qdrant, with dense bge-small vectors and BM25 vectors computed locally by FastEmbed.
+4. **Crash recovery:** if the worker is killed, its job's lease expires after 60 seconds and the next worker redoes the job. Indexing can safely run more than once, so nothing is lost or duplicated.
+
+DOCX files have no fixed pages, so their page numbers are estimated from page breaks and marked as estimated.
+
 ## Troubleshooting
 
 - **"MongoDB is not running as a replica set"**: `MONGODB_URI` points to a standalone server. Use the default `mongodb://127.0.0.1:27018/?replicaSet=rs0` and start the app with `scripts/dev.py`.
@@ -94,3 +117,5 @@ How the audit trail works:
 - **The private MongoDB won't start**: read `data/mongo/mongod.log`.
 - **Qdrant shows "not ready"**: make sure the Qdrant container is running (`docker ps`). If collections are missing, run `python -m app.cli init`.
 - **Port 5173 or 8000 is in use**: stop the other program. The app uses fixed ports.
+- **A document stays "queued"**: the worker is not running. Start everything with `scripts/dev.py`. The first document processed after a fresh install downloads the embedding models (about 100 MB); run `prefetch-models` beforehand to avoid that wait.
+- **A document failed**: open it on the Documents page to see why (for example "No text could be extracted ... run OCR on it first").

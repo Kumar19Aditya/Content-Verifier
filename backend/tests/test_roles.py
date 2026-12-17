@@ -17,6 +17,7 @@ from tests.conftest import ClientFactory
 # If either side changes, this test forces a deliberate update.
 EXPECTED: dict[Action, set[Role]] = {
     Action.WORKSPACE_READ: {Role.COORDINATOR, Role.EXPERT, Role.APPROVER, Role.ADMIN},
+    Action.PRODUCT_MANAGE: {Role.COORDINATOR},
     Action.DOCUMENT_UPLOAD: {Role.COORDINATOR},
     Action.LETTER_UPLOAD: {Role.COORDINATOR},
     Action.QUESTION_EDIT: {Role.COORDINATOR},

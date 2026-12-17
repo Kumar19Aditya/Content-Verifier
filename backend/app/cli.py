@@ -4,6 +4,10 @@ python -m app.cli check             # read-only connection check (MongoDB transa
 python -m app.cli init              # create this app's indexes and Qdrant collections if missing
 python -m app.cli seed-demo-users   # one demo user per role, with generated passwords
 python -m app.cli verify-audit      # check the audit hash chain for tampering
+python -m app.cli seed-product      # create the fictional product Examplinib
+python -m app.cli upload-dossier    # upload data/synthetic/dossier (same checks as the web)
+python -m app.cli prefetch-models   # download the local embedding models
+python -m app.cli rebuild-qdrant    # rebuild this app's Qdrant collections from MongoDB
 """
 
 from __future__ import annotations
@@ -19,11 +23,25 @@ from app.audit.chain import Actor
 from app.audit.verify import verify_chain
 from app.auth.passwords import generate_password
 from app.auth.permissions import Role
-from app.config import Settings, get_settings
+from app.config import PROJECT_ROOT, Settings, get_settings
 from app.db.checks import check_mongo, check_qdrant
+from app.documents.service import upload_document
+from app.documents.validation import validate_local_file
+from app.errors import AppError
+from app.jobs.handlers import make_queue
 from app.logging_setup import configure_logging
+from app.products import create_product
+from app.rebuild import rebuild_qdrant
 from app.resources import Resources, initialize_storage, open_resources
+from app.search.embeddings import get_embedder
 from app.users import create_user, set_password
+
+PRODUCT_NAME = "Examplinib"
+PRODUCT_DESCRIPTION = (
+    "Fictional oral KRX-7 kinase inhibitor for previously treated KRX-7-mutated NSCLC "
+    "(synthetic data only)."
+)
+DOSSIER_DIR = PROJECT_ROOT / "data" / "synthetic" / "dossier"
 
 DEMO_USERS = [
     ("coordinator@example.test", "Casey Coordinator", Role.COORDINATOR),
@@ -140,6 +158,100 @@ async def _verify_audit() -> int:
     return 0 if result.ok else 1
 
 
+async def ensure_product(res: Resources) -> str:
+    existing = await res.db["products"].find_one({"name": PRODUCT_NAME})
+    if existing:
+        return str(existing["_id"])
+    product = await create_product(
+        res, Actor.system("seed-product"), PRODUCT_NAME, PRODUCT_DESCRIPTION
+    )
+    return str(product["_id"])
+
+
+async def _seed_product() -> int:
+    settings = get_settings()
+    res = await _open_checked(settings)
+    if res is None:
+        return 2
+    try:
+        await initialize_storage(res)
+        product_id = await ensure_product(res)
+    finally:
+        await res.close()
+    print(f"Product {PRODUCT_NAME}: {product_id}")
+    return 0
+
+
+async def _upload_dossier() -> int:
+    settings = get_settings()
+    res = await _open_checked(settings)
+    if res is None:
+        return 2
+    manifest = json.loads((DOSSIER_DIR / "manifest.json").read_text(encoding="utf-8"))
+    actor = Actor.system("upload-dossier")
+    try:
+        await initialize_storage(res)
+        product_id = await ensure_product(res)
+        queue = make_queue(res)
+        for entry in manifest:
+            path = DOSSIER_DIR / entry["file"]
+            try:
+                validated = validate_local_file(
+                    path,
+                    settings.upload_dir / "tmp",
+                    settings.max_upload_mb * 1024 * 1024,
+                    settings.max_docx_uncompressed_mb * 1024 * 1024,
+                )
+                doc = await upload_document(
+                    res,
+                    queue,
+                    actor,
+                    product_id=product_id,
+                    title=entry["title"],
+                    doc_type=entry["doc_type"],
+                    validated=validated,
+                )
+                print(f"  queued     {entry['file']}  (version {doc['version']})")
+            except AppError as exc:
+                print(f"  {exc.code:<10} {entry['file']}: {exc.message}")
+    finally:
+        await res.close()
+    print("\nThe worker indexes queued documents; watch progress on the Documents page.")
+    return 0
+
+
+async def _prefetch_models() -> int:
+    settings = get_settings().model_copy(update={"embedder": "fastembed"})
+    embedder = get_embedder(settings)
+    await asyncio.to_thread(embedder.embed_dense, ["warm up"])
+    await asyncio.to_thread(embedder.embed_sparse, ["warm up"])
+    print(f"Models ready in {settings.model_cache_dir}")
+    return 0
+
+
+def _confirm_rebuild() -> bool:
+    settings = get_settings()
+    answer = input(
+        f"This deletes and rebuilds the Qdrant collections "
+        f"{settings.qdrant_chunks_collection} and {settings.qdrant_precedents_collection} "
+        f"from MongoDB. Type 'rebuild' to continue: "
+    )
+    return answer.strip() == "rebuild"
+
+
+async def _rebuild() -> int:
+    settings = get_settings()
+    res = await _open_checked(settings)
+    if res is None:
+        return 2
+    try:
+        result = await rebuild_qdrant(res, get_embedder(settings))
+    finally:
+        await res.close()
+    print(f"Rebuilt: {result['documents']} documents, {result['chunks']} chunks.")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m app.cli")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -150,6 +262,11 @@ def main(argv: list[str] | None = None) -> int:
         "--reset-passwords", action="store_true", help="Give existing demo users new passwords"
     )
     sub.add_parser("verify-audit", help="Verify the audit hash chain")
+    sub.add_parser("seed-product", help="Create the fictional product Examplinib")
+    sub.add_parser("upload-dossier", help="Upload the synthetic dossier for indexing")
+    sub.add_parser("prefetch-models", help="Download the local embedding models")
+    rebuild = sub.add_parser("rebuild-qdrant", help="Rebuild Qdrant from MongoDB")
+    rebuild.add_argument("--yes", action="store_true", help="Do not ask for confirmation")
     args = parser.parse_args(argv)
     configure_logging("WARNING", process="cli")
     if args.command == "check":
@@ -158,6 +275,17 @@ def main(argv: list[str] | None = None) -> int:
         return asyncio.run(_init())
     if args.command == "seed-demo-users":
         return asyncio.run(_seed(args.reset_passwords))
+    if args.command == "seed-product":
+        return asyncio.run(_seed_product())
+    if args.command == "upload-dossier":
+        return asyncio.run(_upload_dossier())
+    if args.command == "prefetch-models":
+        return asyncio.run(_prefetch_models())
+    if args.command == "rebuild-qdrant":
+        if not args.yes and not _confirm_rebuild():
+            print("Cancelled.")
+            return 1
+        return asyncio.run(_rebuild())
     return asyncio.run(_verify_audit())
 
 

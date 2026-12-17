@@ -1,11 +1,11 @@
 # Progress
 
-Current phase: **Phase 2: Login, roles, and audit trail (complete, waiting for "next")**
+Current phase: **Phase 3: Document upload and indexing (complete, waiting for "next")**
 
 - [x] Phase 0: Plan (approved 2026-12-17; MongoDB = private mongod, Qdrant = shared citelens container)
 - [x] Phase 1: Foundation
 - [x] Phase 2: Login, roles, and audit trail
-- [ ] Phase 3: Document upload and indexing
+- [x] Phase 3: Document upload and indexing
 - [ ] Phase 4: Groq client
 - [ ] Phase 5: Letter splitting
 - [ ] Phase 6: Evidence search
@@ -43,3 +43,30 @@ Current phase: **Phase 2: Login, roles, and audit trail (complete, waiting for "
   - a deleted middle event, a deleted last event, and an inserted forged event
   - a change and its audit event roll back together when a transaction fails
   - 20 concurrent writers keep a contiguous chain
+- 2026-12-17: Phase 3 built:
+  - PDF and DOCX upload with size, type, and content checks; duplicate detection by hash; versions
+  - a MongoDB job queue with leases, heartbeats, retries, and crash recovery, run by a real worker
+  - extraction with pages, headings, and tables, and reporting of scanned pages
+  - section-based chunking that keeps tables whole
+  - FastEmbed dense and BM25 indexing in Qdrant; a Qdrant rebuild command
+  - the synthetic Examplinib dossier with its contradiction answer key
+  - a Documents library and detail screens with live status
+
+  208 backend and 29 frontend tests pass.
+
+## Phase 3 "Done when"
+
+- [x] **The synthetic dossier is indexed.** `upload-dossier` against the running app, with the real FastEmbed models:
+  - all 9 files are `ready`, with 45 chunks in MongoDB and 45 points in Qdrant (equal for every document)
+  - Prescribing Information v2 is current and v1 superseded (41 points flagged current)
+  - the Certificate of Analysis reports page 2 as having no text (scanned)
+  - the audit chain is intact
+- [x] **Re-uploading creates no duplicates.**
+  - Running `upload-dossier` a second time refused all 8 already-uploaded files with `duplicate_document`. The document count did not change.
+  - `test_reupload_creates_no_duplicate` passes, and `test_reprocessing_does_not_duplicate_chunks_or_points` shows that re-indexing leaves the chunk and point counts unchanged.
+- [x] **Killing the worker mid-job loses nothing.** `tests/test_worker_crash.py` checks this with real processes:
+  - It starts a real `worker.py`, waits until it is indexing a document of 839 chunks, and kills it with TerminateProcess (no cleanup). In the recorded run it had indexed 32 of 839.
+  - A second worker claims the job once the lease expires and finishes it on attempt 2.
+  - Afterwards there are 839 chunks with unique positions in MongoDB, 839 points in Qdrant, and exactly one `document.processed` audit event.
+  - A second test shows that a clean stop hands the job back without using an attempt.
+  - These tests use the fake embedder so that they run fast. The real-model path was shown separately by indexing the dossier.

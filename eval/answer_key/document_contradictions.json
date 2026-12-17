@@ -1,0 +1,106 @@
+{
+  "description": "Contradictions planted between documents of the synthetic Examplinib dossier. Contradictions between countries' past answers are added with the past answers.",
+  "contradictions": [
+    {
+      "id": "C-DOC-1",
+      "type": "numeric",
+      "metric": "Confirmed ORR by BICR, ITT, EXM-301",
+      "data_cutoff": "31 March 2025",
+      "statements": [
+        {
+          "document": "EXM-301 Clinical Study Report Synopsis",
+          "text": "the confirmed ORR by BICR was 42.0%",
+          "value": "42.0%"
+        },
+        {
+          "document": "Module 2.5 Clinical Overview",
+          "text": "a confirmed objective response rate of 44.0%",
+          "value": "44.0%"
+        }
+      ],
+      "severity": "major"
+    },
+    {
+      "id": "C-DOC-2",
+      "type": "dosing",
+      "metric": "Recommended dose regimen",
+      "statements": [
+        {
+          "document": "Examplinib Prescribing Information",
+          "text": "150 mg orally once daily",
+          "value": "once daily"
+        },
+        {
+          "document": "Module 2.5 Clinical Overview",
+          "text": "The recommended dose is 150 mg twice daily",
+          "value": "twice daily"
+        }
+      ],
+      "severity": "critical"
+    },
+    {
+      "id": "C-DOC-3",
+      "type": "numeric",
+      "metric": "Grade 3 or higher hepatotoxicity, EXM-301 safety population (n=212)",
+      "data_cutoff": "31 March 2025",
+      "statements": [
+        {
+          "document": "Summary of Clinical Safety",
+          "text": "Grade 3 or higher hepatotoxicity occurred in 6.1% of patients",
+          "value": "6.1%"
+        },
+        {
+          "document": "Risk Management Plan",
+          "text": "Grade 3 or higher hepatotoxicity was reported in 4.8% of patients",
+          "value": "4.8%"
+        }
+      ],
+      "severity": "major"
+    },
+    {
+      "id": "C-DOC-4",
+      "type": "numeric",
+      "metric": "Tablet shelf life",
+      "statements": [
+        {
+          "document": "Drug Substance Specification and Stability",
+          "text": "a shelf life of 24 months for the 50 mg and 100 mg film-coated tablets",
+          "value": "24 months"
+        },
+        {
+          "document": "Examplinib Prescribing Information",
+          "text": "Shelf life: 36 months",
+          "value": "36 months"
+        }
+      ],
+      "severity": "major"
+    },
+    {
+      "id": "C-DOC-5",
+      "type": "numeric",
+      "metric": "Commercial drug substance batch size",
+      "statements": [
+        {
+          "document": "Drug Substance Specification and Stability",
+          "text": "The commercial batch size of drug substance is 100 kg",
+          "value": "100 kg"
+        },
+        {
+          "document": "Process Validation Report",
+          "text": "at the commercial batch size of 120 kg",
+          "value": "120 kg"
+        }
+      ],
+      "severity": "minor"
+    }
+  ],
+  "not_contradictions": [
+    {
+      "note": "Median PFS 9.6 months appears only in Prescribing Information version 1, which version 2 supersedes (9.2 months). Not a conflict among current documents.",
+      "documents": [
+        "Examplinib Prescribing Information",
+        "EXM-301 Clinical Study Report Synopsis"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+[
+  {
+    "file": "EXM-301_Clinical_Study_Report_Synopsis.pdf",
+    "title": "EXM-301 Clinical Study Report Synopsis",
+    "doc_type": "clinical"
+  },
+  {
+    "file": "Module_2.5_Clinical_Overview.docx",
+    "title": "Module 2.5 Clinical Overview",
+    "doc_type": "clinical"
+  },
+  {
+    "file": "Summary_of_Clinical_Safety.pdf",
+    "title": "Summary of Clinical Safety",
+    "doc_type": "safety"
+  },
+  {
+    "file": "Risk_Management_Plan.docx",
+    "title": "Risk Management Plan",
+    "doc_type": "safety"
+  },
+  {
+    "file": "Drug_Substance_Specification_and_Stability.pdf",
+    "title": "Drug Substance Specification and Stability",
+    "doc_type": "manufacturing"
+  },
+  {
+    "file": "Process_Validation_Report.docx",
+    "title": "Process Validation Report",
+    "doc_type": "manufacturing"
+  },
+  {
+    "file": "Examplinib_Prescribing_Information_v1.pdf",
+    "title": "Examplinib Prescribing Information",
+    "doc_type": "labeling"
+  },
+  {
+    "file": "Examplinib_Prescribing_Information_v2.pdf",
+    "title": "Examplinib Prescribing Information",
+    "doc_type": "labeling"
+  },
+  {
+    "file": "Certificate_of_Analysis_EXM-B0023.pdf",
+    "title": "Certificate of Analysis EXM-B0023",
+    "doc_type": "manufacturing"
+  }
+]

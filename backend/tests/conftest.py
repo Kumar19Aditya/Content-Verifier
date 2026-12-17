@@ -3,8 +3,10 @@ named `ha_copilot_test_<random>`, and deletes only those at the end."""
 
 from __future__ import annotations
 
+import sys
 import uuid
 from collections.abc import AsyncIterator, Awaitable, Callable
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -22,14 +24,21 @@ from app.users import create_user
 
 TEST_PREFIX = "ha_copilot_test_"
 
+# Tests build sample PDFs and DOCX files with the synthetic-dossier writers.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 
-def _make_test_settings() -> Settings:
+
+def _make_test_settings(upload_dir: Path) -> Settings:
     real = get_settings()
     run_id = uuid.uuid4().hex[:10]
     test = real.model_copy(
         update={
             "mongodb_db": f"{TEST_PREFIX}{run_id}",
             "qdrant_prefix": f"{TEST_PREFIX}{run_id}_",
+            "embedder": "fake",  # tests never download or run the real models
+            "upload_dir": upload_dir,
+            "job_lease_seconds": 5,
+            "job_retry_base_seconds": 0.05,
         }
     )
     # Hard guard: never run tests against the real database or collections.
@@ -41,8 +50,8 @@ def _make_test_settings() -> Settings:
 
 
 @pytest.fixture(scope="session")
-def test_settings() -> Settings:
-    return _make_test_settings()
+def test_settings(tmp_path_factory: pytest.TempPathFactory) -> Settings:
+    return _make_test_settings(tmp_path_factory.mktemp("uploads"))
 
 
 @pytest.fixture(scope="session", autouse=True)

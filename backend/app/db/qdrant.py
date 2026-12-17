@@ -12,7 +12,16 @@ logger = logging.getLogger(__name__)
 
 DENSE_VECTOR = "dense"
 SPARSE_VECTOR = "bm25"
-PAYLOAD_INDEXES = ("product_id", "document_id", "version", "topic", "country")
+PAYLOAD_INDEXES: dict[str, models.PayloadSchemaType] = {
+    "product_id": models.PayloadSchemaType.KEYWORD,
+    "document_id": models.PayloadSchemaType.KEYWORD,
+    "version": models.PayloadSchemaType.INTEGER,
+    "position": models.PayloadSchemaType.INTEGER,
+    "is_current": models.PayloadSchemaType.BOOL,
+    "doc_type": models.PayloadSchemaType.KEYWORD,
+    "topic": models.PayloadSchemaType.KEYWORD,
+    "country": models.PayloadSchemaType.KEYWORD,
+}
 
 
 class QdrantConfigError(RuntimeError):
@@ -54,13 +63,15 @@ async def ensure_collection(client: AsyncQdrantClient, spec: CollectionSpec, pre
             },
         )
         status = "created"
-    for field in PAYLOAD_INDEXES:
-        # Creating an existing payload index with the same schema is a no-op in Qdrant.
+    existing = (await client.get_collection(spec.name)).payload_schema or {}
+    for field, schema in PAYLOAD_INDEXES.items():
+        current = existing.get(field)
+        if current is not None and current.data_type == schema:
+            continue
+        # Missing, or created with another type by an earlier version of this app (the
+        # collection is this app's own, inside the prefix).
         await client.create_payload_index(
-            collection_name=spec.name,
-            field_name=field,
-            field_schema=models.PayloadSchemaType.KEYWORD,
-            wait=True,
+            collection_name=spec.name, field_name=field, field_schema=schema, wait=True
         )
     logger.info("qdrant_collection_ready", extra={"collection": spec.name, "status": status})
     return status
