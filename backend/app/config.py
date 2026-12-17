@@ -46,7 +46,19 @@ class Settings(BaseSettings):
     api_host: str = "127.0.0.1"
     api_port: int = 8000
     frontend_origin: str = "http://localhost:5173"
+    # Origins allowed to send state-changing requests (checked against the Origin header).
+    allowed_origins: list[str] = Field(
+        default_factory=lambda: [
+            "http://localhost:5173",
+            "http://127.0.0.1:5173",
+            "http://localhost:8000",
+            "http://127.0.0.1:8000",
+        ]
+    )
     cookie_secure: bool = False
+    session_idle_minutes: int = 30
+    session_absolute_hours: int = 8
+    demo_credentials_file: Path = PROJECT_ROOT / "data" / "demo_users.txt"
     log_level: str = "INFO"
 
     # Groq

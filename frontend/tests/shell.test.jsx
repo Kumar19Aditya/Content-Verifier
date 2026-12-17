@@ -1,36 +1,54 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { NAV_ITEMS } from '../src/lib/nav.js';
-import { renderAt } from './render.jsx';
+import { USERS, renderAt, signedInAs } from './render.jsx';
 
 describe('app shell', () => {
-  it('shows every navigation item and the data-use notice', () => {
+  it('shows every navigation item to an admin, and the data-use notice', async () => {
+    signedInAs(USERS.admin);
     renderAt('/');
-    const nav = screen.getByRole('navigation', { name: 'Main' });
+    const nav = await screen.findByRole('navigation', { name: 'Main' });
     for (const item of NAV_ITEMS) {
       expect(within(nav).getByRole('link', { name: item.label })).toBeInTheDocument();
     }
     expect(screen.getByText(/only public or synthetic documents/i)).toBeInTheDocument();
   });
 
-  it('shows the dashboard empty state at /', () => {
+  it('hides the audit log from roles without audit.read', async () => {
+    signedInAs(USERS.expert);
     renderAt('/');
-    expect(screen.getByRole('heading', { name: 'Dashboard' })).toBeInTheDocument();
+    const nav = await screen.findByRole('navigation', { name: 'Main' });
+    expect(within(nav).queryByRole('link', { name: 'Audit log' })).not.toBeInTheDocument();
+    expect(within(nav).getByRole('link', { name: 'Letters' })).toBeInTheDocument();
+  });
+
+  it('shows the signed-in user and role', async () => {
+    signedInAs(USERS.expert);
+    renderAt('/');
+    expect(await screen.findByText('Erin Expert')).toBeInTheDocument();
+    expect(screen.getByText('Expert')).toBeInTheDocument();
+  });
+
+  it('shows the dashboard empty state at /', async () => {
+    signedInAs(USERS.admin);
+    renderAt('/');
+    expect(await screen.findByRole('heading', { name: 'Dashboard' })).toBeInTheDocument();
     expect(screen.getByText('Nothing to show yet')).toBeInTheDocument();
   });
 
   it('navigates to Letters and marks the link active', async () => {
-    vi.stubGlobal('fetch', vi.fn());
+    signedInAs(USERS.admin);
     renderAt('/');
-    await userEvent.click(screen.getByRole('link', { name: 'Letters' }));
+    await userEvent.click(await screen.findByRole('link', { name: 'Letters' }));
     expect(screen.getByRole('heading', { name: 'Letters' })).toBeInTheDocument();
     expect(screen.getByText('No letters yet')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Letters' })).toHaveAttribute('aria-current', 'page');
   });
 
-  it('shows a not-found page for unknown paths', () => {
+  it('shows a not-found page for unknown paths', async () => {
+    signedInAs(USERS.admin);
     renderAt('/no/such/page');
-    expect(screen.getByRole('heading', { name: 'Page not found' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Page not found' })).toBeInTheDocument();
   });
 });

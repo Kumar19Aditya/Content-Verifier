@@ -4,16 +4,21 @@ named `ha_copilot_test_<random>`, and deletes only those at the end."""
 from __future__ import annotations
 
 import uuid
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Awaitable, Callable
+from typing import Any
 
 import httpx
 import pytest
 from fastapi import FastAPI
 
+from app.audit.chain import Actor
+from app.auth.permissions import Role
 from app.config import Settings, get_settings
 from app.db.mongo import create_mongo_client
 from app.db.qdrant import create_qdrant_client
 from app.main import create_app
+from app.resources import Resources
+from app.users import create_user
 
 TEST_PREFIX = "ha_copilot_test_"
 
@@ -71,3 +76,62 @@ async def client(app: FastAPI) -> AsyncIterator[httpx.AsyncClient]:
     transport = httpx.ASGITransport(app=app, raise_app_exceptions=False)
     async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as c:
         yield c
+
+
+# ---- Auth helpers -------------------------------------------------------------------
+
+TEST_PASSWORD = "correct-horse-battery-staple"
+
+
+@pytest.fixture
+def resources(app: FastAPI) -> Resources:
+    res: Resources = app.state.resources
+    return res
+
+
+@pytest.fixture
+def make_user(resources: Resources) -> Callable[..., Awaitable[dict[str, Any]]]:
+    async def _make(role: Role, password: str = TEST_PASSWORD) -> dict[str, Any]:
+        email = f"{role.value}-{uuid.uuid4().hex[:8]}@example.test"
+        user = await create_user(
+            resources,
+            Actor.system("test"),
+            email=email,
+            name=f"Test {role.value}",
+            role=role,
+            password=password,
+        )
+        return {"id": str(user["_id"]), "email": email, "password": password, "role": role}
+
+    return _make
+
+
+async def login(client: httpx.AsyncClient, email: str, password: str) -> str:
+    """Sign in on `client` (cookies are kept) and return the CSRF token."""
+    response = await client.post("/api/auth/login", json={"email": email, "password": password})
+    assert response.status_code == 200, response.text
+    token: str = response.json()["csrf_token"]
+    return token
+
+
+ClientFactory = Callable[[Role], Awaitable[tuple[httpx.AsyncClient, str, dict[str, Any]]]]
+
+
+@pytest.fixture
+async def client_for(
+    app: FastAPI, make_user: Callable[..., Awaitable[dict[str, Any]]]
+) -> AsyncIterator[ClientFactory]:
+    """Create a user with `role`, sign in, and return (client, csrf_token, user)."""
+    opened: list[httpx.AsyncClient] = []
+
+    async def _client(role: Role) -> tuple[httpx.AsyncClient, str, dict[str, Any]]:
+        user = await make_user(role)
+        transport = httpx.ASGITransport(app=app, raise_app_exceptions=False)
+        c = httpx.AsyncClient(transport=transport, base_url="http://testserver")
+        opened.append(c)
+        csrf = await login(c, user["email"], user["password"])
+        return c, csrf, user
+
+    yield _client
+    for c in opened:
+        await c.aclose()

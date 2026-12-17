@@ -13,6 +13,7 @@ dependencies = [
     "pydantic>=2.14",
     "pydantic-settings>=2.16",
     "pymongo>=4.20",
+    "argon2-cffi>=25.1",
     "qdrant-client>=1.18,<1.19",  # must stay within one minor version of the Qdrant server (1.18)
 ]
 

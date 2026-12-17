@@ -19,6 +19,7 @@ INDEXES: dict[str, list[IndexModel]] = {
     "sessions": [
         IndexModel([("token_hash", ASCENDING)], unique=True, name="token_hash_unique"),
         IndexModel([("expires_at", ASCENDING)], expireAfterSeconds=0, name="expires_ttl"),
+        IndexModel([("user_id", ASCENDING)], name="user"),
     ],
     "products": [
         IndexModel([("name", ASCENDING)], unique=True, name="name_unique"),
@@ -92,6 +93,7 @@ INDEXES: dict[str, list[IndexModel]] = {
             [("entity_type", ASCENDING), ("entity_id", ASCENDING), ("at", ASCENDING)],
             name="entity_time",
         ),
+        IndexModel([("action", ASCENDING), ("seq", DESCENDING)], name="action_seq"),
     ],
 }
 

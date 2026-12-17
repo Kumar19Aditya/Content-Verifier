@@ -1,8 +1,18 @@
-import { QueryClient } from '@tanstack/react-query';
+import { QueryCache, QueryClient } from '@tanstack/react-query';
 import { ApiError } from './api.js';
 
+export const ME_KEY = ['auth', 'me'];
+
 export function createQueryClient() {
-  return new QueryClient({
+  const queryClient = new QueryClient({
+    queryCache: new QueryCache({
+      // A 401 anywhere means the session ended: forget the user, which shows the login page.
+      onError: (error) => {
+        if (error instanceof ApiError && error.status === 401) {
+          queryClient.setQueryData(ME_KEY, null);
+        }
+      },
+    }),
     defaultOptions: {
       queries: {
         staleTime: 10_000,
@@ -15,4 +25,5 @@ export function createQueryClient() {
       },
     },
   });
+  return queryClient;
 }

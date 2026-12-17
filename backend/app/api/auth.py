@@ -1,0 +1,115 @@
+from __future__ import annotations
+
+from typing import Any
+
+from fastapi import APIRouter, Depends, Request, Response
+from pydantic import BaseModel, Field
+from pymongo.asynchronous.client_session import AsyncClientSession
+
+from app.audit.chain import Actor, audited_transaction, record_event
+from app.auth.deps import SignedIn, get_resources, public_endpoint
+from app.auth.passwords import hash_password, needs_rehash, verify_password
+from app.auth.sessions import (
+    clear_session_cookies,
+    create_session,
+    delete_session,
+    set_session_cookies,
+)
+from app.errors import AppError
+from app.users import to_public
+
+router = APIRouter(prefix="/api/auth", tags=["auth"])
+
+BAD_LOGIN = "Email or password is incorrect."
+
+
+class LoginRequest(BaseModel):
+    email: str = Field(min_length=3, max_length=254)
+    password: str = Field(min_length=1, max_length=1024)
+
+
+@router.post("/login", dependencies=[Depends(public_endpoint)])
+async def login(body: LoginRequest, request: Request, response: Response) -> dict[str, Any]:
+    res = get_resources(request)
+    email = body.email.strip().lower()
+    user = await res.db["users"].find_one({"email": email})
+    password_ok = verify_password(user.get("password_hash") if user else None, body.password)
+
+    if user is None or not password_ok or not user.get("active", False):
+        reason = (
+            "unknown_email" if user is None else "inactive" if password_ok else "wrong_password"
+        )
+
+        async def record_failure(session: AsyncClientSession) -> None:
+            await record_event(
+                res.db,
+                session,
+                actor=Actor(id=None, email=email),
+                action="auth.login_failed",
+                entity_type="user",
+                entity_id=str(user["_id"]) if user else None,
+                old=None,
+                new={"email": email},
+                reason=reason,
+            )
+
+        await audited_transaction(res.mongo, record_failure)
+        raise AppError(401, "invalid_credentials", BAD_LOGIN)
+
+    user_id = str(user["_id"])
+    actor = Actor(id=user_id, email=user["email"], role=user["role"])
+
+    async def start(session: AsyncClientSession) -> tuple[str, Any]:
+        token, record = await create_session(res.db, res.settings, user_id, session=session)
+        if needs_rehash(user["password_hash"]):
+            await res.db["users"].update_one(
+                {"_id": user["_id"]},
+                {"$set": {"password_hash": hash_password(body.password)}},
+                session=session,
+            )
+        await record_event(
+            res.db,
+            session,
+            actor=actor,
+            action="auth.login",
+            entity_type="user",
+            entity_id=user_id,
+            old=None,
+            new=None,
+        )
+        return token, record
+
+    token, record = await audited_transaction(res.mongo, start)
+    set_session_cookies(response, res.settings, token, record)
+    return {"user": to_public(user), "csrf_token": record.csrf_token}
+
+
+@router.post("/logout")
+async def logout(request: Request, response: Response, user: SignedIn) -> dict[str, str]:
+    res = get_resources(request)
+
+    async def end(session: AsyncClientSession) -> None:
+        await delete_session(res.db, user.session.token_hash, session=session)
+        await record_event(
+            res.db,
+            session,
+            actor=user.actor,
+            action="auth.logout",
+            entity_type="user",
+            entity_id=user.id,
+            old=None,
+            new=None,
+        )
+
+    await audited_transaction(res.mongo, end)
+    clear_session_cookies(response, res.settings)
+    return {"status": "signed_out"}
+
+
+@router.get("/me")
+async def me(request: Request, user: SignedIn) -> dict[str, Any]:
+    res = get_resources(request)
+    doc = await res.db["users"].find_one({"email": user.email})
+    if doc is None:
+        raise AppError(401, "unauthorized", "Please sign in.")
+    return {"user": to_public(doc), "csrf_token": user.session.csrf_token}

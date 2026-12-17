@@ -27,3 +27,4 @@ data/mongo/
 backups/
 *.log
 *.egg-info/
+data/demo_users.txt

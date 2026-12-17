@@ -28,3 +28,18 @@ describe('apiFetch', () => {
     );
   });
 });
+
+describe('CSRF header', () => {
+  it('is added to state-changing requests from the ha_csrf cookie, not to reads', async () => {
+    document.cookie = 'ha_csrf=abc%20123; path=/';
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('{}')),
+    );
+    await apiFetch('/api/x', { method: 'POST', body: {} });
+    await apiFetch('/api/x');
+    expect(fetch.mock.calls[0][1].headers['X-CSRF-Token']).toBe('abc 123');
+    expect(fetch.mock.calls[1][1].headers['X-CSRF-Token']).toBeUndefined();
+    document.cookie = 'ha_csrf=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
+  });
+});
