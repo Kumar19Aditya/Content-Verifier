@@ -1,6 +1,6 @@
 # Evaluation report
 
-Generated 2026-12-18 18:25 UTC from the `ha_copilot` database and stored live results. Models: `openai/gpt-oss-20b` (splitting, tagging, support checks, facts) and `openai/gpt-oss-120b` (drafting, conflict judging).
+Generated 2026-12-18 18:38 UTC from the `ha_copilot` database and stored live results. Models: `openai/gpt-oss-20b` (splitting, tagging, support checks, facts) and `openai/gpt-oss-120b` (drafting, conflict judging).
 
 | Area | Measure | Value | Baseline | n |
 |---|---|---|---|---|
