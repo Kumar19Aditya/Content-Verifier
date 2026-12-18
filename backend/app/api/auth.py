@@ -9,6 +9,9 @@ from pymongo.asynchronous.client_session import AsyncClientSession
 from app.audit.chain import Actor, audited_transaction, record_event
 from app.auth.deps import SignedIn, get_resources, public_endpoint
 from app.auth.passwords import hash_password, needs_rehash, verify_password
+from app.auth.ratelimit import check_allowed
+from app.auth.ratelimit import clear as clear_failures
+from app.auth.ratelimit import record_failure as record_login_failure
 from app.auth.sessions import (
     clear_session_cookies,
     create_session,
@@ -32,6 +35,9 @@ class LoginRequest(BaseModel):
 async def login(body: LoginRequest, request: Request, response: Response) -> dict[str, Any]:
     res = get_resources(request)
     email = body.email.strip().lower()
+    ip = request.client.host if request.client else "unknown"
+    s = res.settings
+    await check_allowed(res.db, email, ip, s.login_max_failures, s.login_window_minutes)
     user = await res.db["users"].find_one({"email": email})
     password_ok = verify_password(user.get("password_hash") if user else None, body.password)
 
@@ -54,6 +60,7 @@ async def login(body: LoginRequest, request: Request, response: Response) -> dic
             )
 
         await audited_transaction(res.mongo, record_failure)
+        await record_login_failure(res.db, email, ip, s.login_window_minutes)
         raise AppError(401, "invalid_credentials", BAD_LOGIN)
 
     user_id = str(user["_id"])
@@ -80,6 +87,7 @@ async def login(body: LoginRequest, request: Request, response: Response) -> dic
         return token, record
 
     token, record = await audited_transaction(res.mongo, start)
+    await clear_failures(res.db, email)
     set_session_cookies(response, res.settings, token, record)
     return {"user": to_public(user), "csrf_token": record.csrf_token}
 

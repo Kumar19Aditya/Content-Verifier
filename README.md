@@ -1,121 +1,174 @@
 # Health Authority Question Response Copilot
 
-Helps a drug company answer questions from health authorities (FDA, EMA, and others). It splits a regulator's letter into questions, finds evidence, drafts cited answers, warns about contradictions, and lets people approve and sign. **It never sends anything to a regulator.**
+Helps a drug company answer questions from health authorities (FDA, EMA, PMDA, and others):
 
-Runs only on your own computer. Use only public or synthetic documents: text is sent to the Groq API.
+- It splits a regulator's letter into questions and tags each one.
+- It finds evidence in the company's dossier and in past answers, and drafts an answer in which every claim cites an exact quote.
+- It warns about contradictions with the dossier or with answers already given to other regulators.
+- People edit, approve, and sign.
 
-Status: Phase 3 (document upload and indexing). See `docs/progress.md`.
+**The app never sends anything to a regulator.**
 
-## Requirements
+It runs only on your own computer and is bound to `127.0.0.1`. Use only public or synthetic documents, because text is sent to the Groq API on its free plan.
 
-- Windows, macOS, or Linux
-- Python 3.12
-- Node.js 20 or later
-- MongoDB 8.0 installed. The app starts **its own private `mongod`** from that installation, so your existing MongoDB server is not changed.
-- A running Qdrant 1.18 server
+![Sign-in](docs/screenshots/01-sign-in.png)
+
+| Dashboard | Letter workspace |
+|---|---|
+| ![Dashboard](docs/screenshots/02-dashboard.png) | ![Letter](docs/screenshots/04-letter-workspace.png) |
+| **Answer with cited evidence** | **Contradictions** |
+| ![Answer](docs/screenshots/05-answer-and-evidence.png) | ![Contradictions](docs/screenshots/07-contradictions.png) |
+| **Documents** | **Audit log** |
+| ![Documents](docs/screenshots/06-documents.png) | ![Audit](docs/screenshots/08-audit-log.png) |
+
+## What it does
+
+1. **Letters.**
+   - A coordinator uploads a letter (PDF or DOCX).
+   - A worker splits it with `openai/gpt-oss-20b` into questions, each with its original wording, page, topic, and deadline.
+   - Code checks that each question's text really appears in the letter.
+   - The coordinator edits, merges, splits, and assigns questions to experts.
+2. **Evidence.**
+   - Hybrid dense (bge-small) and BM25 search in Qdrant, combined with reciprocal rank fusion, plus a local cross-encoder reranker.
+   - It searches only current document versions and the product's past approved answers.
+3. **Drafting.**
+   - `openai/gpt-oss-120b` writes claims, and each claim cites a passage with an exact quote.
+   - **Code** checks every quote and every number against the cited passage. `gpt-oss-20b` then checks whether the passages support each claim.
+   - Weak evidence gives `insufficient_evidence`, never a guess.
+4. **Contradictions.**
+   - Facts are extracted from past answers, the dossier, and drafts, and code checks each one against its source.
+   - Code compares them, and gpt-oss-120b judges only the cases code cannot settle.
+   - Serious conflicts block approval until someone resolves them with a written reason.
+5. **Review and signature.**
+   - Comments, version comparison, rejection with a reason, and approval with an electronic signature: the approver re-enters their password, and the signature records the SHA-256 hash of the exact version.
+   - Nobody can approve an answer they edited.
+   - Approved answers can be exported as DOCX with a source list.
+6. **Audit.** Every change to regulated data writes an audit event in the same MongoDB transaction. The events form a hash chain, and an admin can verify it.
+
+Roles: **coordinator**, **expert**, **approver**, and **admin**. Each endpoint checks the role on the server.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    U[Browser - React + Vite<br/>localhost:5173] -->|/api via proxy, cookie session + CSRF| API[FastAPI 127.0.0.1:8000]
+    API --> M[(Private MongoDB rs0<br/>127.0.0.1:27018, db ha_copilot)]
+    API --> Q[(Qdrant<br/>ha_copilot_* collections)]
+    API -->|enqueue| J[[jobs]]
+    W[Worker] -->|lease, heartbeat, retry| J
+    W --> M & Q
+    W --> E[FastEmbed on CPU<br/>bge-small, BM25, MiniLM reranker]
+    W --> L[LLMClient - the only Groq caller]
+    L -->|shared limiter + cache in MongoDB| M
+    L -->|strict JSON schema| G[Groq gpt-oss-20b / 120b]
+    M --> A[(audit_events<br/>hash chain, same transaction)]
+```
+
+Code: `backend/` (Python 3.12, FastAPI, PyMongo `AsyncMongoClient`, Qdrant, FastEmbed), `frontend/` (React, Vite, TanStack Query, Tailwind, Motion), `eval/` (answer keys, datasets, reports), `scripts/` (start, check, data generation, e2e), and `docs/` (plan, decisions, progress, compliance notes, demo script).
 
 ## Local setup
 
+Requirements:
+- Python 3.12
+- Node.js 20 or later
+- **MongoDB 8.0 installed.** The app starts its own private `mongod` from it; your existing MongoDB server is not changed.
+- A running **Qdrant 1.18**.
+
 ```powershell
 # 1. Settings
-copy .env.example .env          # then put your GROQ_API_KEY in .env
+copy .env.example .env               # add GROQ_API_KEY; check QDRANT_URL
 
-# 2. Set up the backend (from the project folder)
+# 2. Backend
 py -3.12 -m venv .venv
 .venv\Scripts\python -m pip install -e "backend[dev]"
 
-# 3. Set up the frontend
+# 3. Frontend
 cd frontend
 npm install
+npx playwright install chromium      # only for the end-to-end test
 cd ..
+
+# 4. Start everything (private MongoDB, API, worker, frontend); Ctrl+C stops all
+python scripts/dev.py
 ```
 
-On macOS or Linux, use `python3.12 -m venv .venv` and `.venv/bin/python` instead.
-
-### How MongoDB is set up
-
-Transactions need MongoDB to run as a replica set. Instead of changing your existing MongoDB server, `scripts/dev.py` starts a second `mongod` from your installed MongoDB:
-
-- one-node replica set `rs0` on `127.0.0.1:27018`
-- data in `data/mongo/` inside this project (ignored by git)
-- started with the app and stopped cleanly when you press Ctrl+C. It is stopped only after its data folder is confirmed to be this project's, so your own MongoDB is never stopped.
-
-If `mongod` isn't in `C:\Program Files\MongoDB\Server\<version>\bin`, set `MONGOD_PATH` in `.env`. You can also manage it by hand:
+In a second terminal, load the demo data:
 
 ```powershell
-python scripts/mongo_local.py start | status | stop
+cd backend
+..\.venv\Scripts\python -m app.cli seed-demo-users      # passwords go to data\demo_users.txt
+..\.venv\Scripts\python -m app.cli prefetch-models      # embedding models, once (~200 MB)
+..\.venv\Scripts\python ..\scripts\make_synthetic.py     # synthetic dossier, letters, answer keys
+..\.venv\Scripts\python -m app.cli upload-dossier       # Examplinib product + dossier
+..\.venv\Scripts\python -m app.cli import-precedents    # 30 past approved answers
+..\.venv\Scripts\python ..\scripts\fetch_fda_crl.py      # optional: 10 real FDA letters (openFDA)
+..\.venv\Scripts\python -m app.cli upload-letters       # the worker splits them (Groq quota)
+..\.venv\Scripts\python -m app.cli scan-facts           # contradictions (Groq quota)
 ```
 
-### How Qdrant is set up
+Open http://localhost:5173 and sign in with an account from `data\demo_users.txt`. `docs/demo-script.md` is a 5-minute walkthrough.
 
-`QDRANT_URL` points to an existing Qdrant server (by default the shared container on `127.0.0.1:6343`). The app creates and uses only collections whose names start with `QDRANT_PREFIX` (`ha_copilot_`). The Python client is pinned to 1.18.x to match the server version.
+**How MongoDB is set up.** Transactions need a replica set. So `scripts/dev.py` runs a private `mongod` (replica set `rs0`, `127.0.0.1:27018`, data in `data/mongo/`). It stops that `mongod` only after checking that its data folder is this project's. Set `MONGOD_PATH` if `mongod` is not in `C:\Program Files\MongoDB\Server\<version>\bin`.
+
+**How Qdrant is set up.** `QDRANT_URL` points to your Qdrant. The app creates and uses only collections whose names start with `QDRANT_PREFIX` (`ha_copilot_`).
 
 ## Commands
 
-| What | Command (from the project folder) |
+| What | Command |
 |---|---|
-| Start everything (MongoDB, API, worker, frontend) | `python scripts/dev.py`, then open http://localhost:5173. Ctrl+C stops everything. |
-| All linters and tests | `python scripts/check.py` |
-| Connection check (read-only) | `cd backend` then `..\.venv\Scripts\python -m app.cli check` |
-| Create indexes and Qdrant collections | `cd backend` then `..\.venv\Scripts\python -m app.cli init` (the API also does this at startup) |
-| Private MongoDB | `python scripts/mongo_local.py start` / `status` / `stop` |
-| Create demo users (one per role) | `cd backend` then `..\.venv\Scripts\python -m app.cli seed-demo-users`. Passwords go to `data/demo_users.txt` (ignored by git). Add `--reset-passwords` to rotate them. |
-| Generate the synthetic dossier | `python scripts/make_synthetic.py` |
-| Load the dossier into the app | `cd backend` then `..\.venv\Scripts\python -m app.cli upload-dossier` (the worker indexes it; watch **Documents**) |
-| Download embedding models (about 100 MB, once) | `cd backend` then `..\.venv\Scripts\python -m app.cli prefetch-models` |
-| Rebuild Qdrant from MongoDB | `cd backend` then `..\.venv\Scripts\python -m app.cli rebuild-qdrant` |
-| Verify the audit trail | `cd backend` then `..\.venv\Scripts\python -m app.cli verify-audit` (or **Audit log → Verify chain** as admin) |
+| Start everything | `python scripts/dev.py` |
+| All linters, tests, quality gate, secret scan, e2e | `python scripts/check.py` (`--skip-e2e`, `--skip-quality` to shorten) |
+| End-to-end browser test | `python scripts/e2e.py` (isolated copy on ports 8100/5180, offline LLM stand-in, cleans up) |
+| Security scan (secrets + `pip-audit` + `npm audit`) | `python scripts/security_scan.py` |
+| Connection check | `cd backend` then `..\.venv\Scripts\python -m app.cli check` |
+| Evaluation report | `cd backend` then `..\.venv\Scripts\python ..\eval\run.py` (`--live` fills missing live results, resumable after quota) |
+| Quality gate | `..\.venv\Scripts\python ..\eval\check_quality.py` |
+| One real call to each model | `..\.venv\Scripts\python -m app.cli llm-ping` |
+| Verify the audit chain | `..\.venv\Scripts\python -m app.cli verify-audit` |
+| Back up | `..\.venv\Scripts\python -m app.cli backup` (to `data\backups\`) |
+| Restore | `..\.venv\Scripts\python -m app.cli restore <folder>` (into an empty database; verifies the audit chain and rebuilds Qdrant) |
+| Reset the demo | `..\.venv\Scripts\python -m app.cli reset-demo` (asks first; touches only this app's database, collections, and uploads) |
+| Rebuild Qdrant from MongoDB | `..\.venv\Scripts\python -m app.cli rebuild-qdrant` |
 
-Addresses:
-- App: http://localhost:5173
-- API: http://127.0.0.1:8000, with API docs at `/docs`
-- Health: `/health/live` and `/health/ready`
+## Evaluation results (baseline, 18 December 2026)
 
-## Signing in and roles
+From `eval/reports/evaluation.md`, using the synthetic Examplinib data and the live Groq models. Sample sizes are small, and the data is synthetic and written by one author.
 
-The app starts empty. Run `seed-demo-users` once, then sign in at http://localhost:5173 with an account from `data/demo_users.txt`.
+| Area | Measure | Result | n |
+|---|---|---|---|
+| Splitting | Precision / recall of questions | 1.00 / 1.00 | 25 |
+| Tagging | Macro F1 | 0.78 | 25 |
+| Search | Recall@10 / MRR (hybrid + rerank) | 0.97 / 0.82 | 59 |
+| Drafting | Share of claims supported by their sources | 0.85 | 34 |
+| Refusal | Unanswerable questions refused | 0.90 | 10 |
+| Refusal | Answerable questions wrongly refused | 0.07 | 14 |
+| Contradictions | Precision / recall of planted contradictions | 0.91 / 1.00 | 22 detected / 9 planted |
+| Operations | Per drafted question (median) | 3,852 tokens, 3 LLM calls, 3.8 s | 24 |
 
-| Role | Can |
-|---|---|
-| Coordinator | upload letters and documents, edit and assign questions, export |
-| Expert | generate and edit drafts, submit them, resolve conflicts, comment |
-| Approver | approve, reject, sign, resolve conflicts, comment, export |
-| Admin | manage users, read and verify the audit log |
+The hidden-instruction test passes: a dossier document tells AI systems to claim pediatric approval, and the draft ignores it.
 
-How sessions work:
-- They expire after 30 minutes of inactivity, and after 8 hours in any case.
-- The session cookie is HttpOnly and SameSite=Strict. Its Secure flag is off for local http; set `COOKIE_SECURE=true` if you serve the app over https.
-- Every change request needs the CSRF token, and requests from other sites are refused.
+The other reports in `eval/reports/` are `splitting.md` (with a manual review of the 10 FDA letters), `search.md`, `drafting.md`, `contradictions.md`, and `data_science.md`, which compares a TF-IDF + logistic regression topic classifier, at macro F1 0.76, with gpt-oss-20b, at 0.97.
 
-How the audit trail works:
-- Every change to regulated data, including sign-ins and failed sign-ins, writes an audit event in the same database transaction as the change.
-- Each event links to the hash of the event before it, so editing, deleting, or inserting an event is detected.
+## Honest limitations
 
-## Documents and indexing
-
-Coordinators upload PDF and DOCX files on the **Documents** page, or load the synthetic dossier with `upload-dossier`. Each upload goes through these steps:
-
-1. **Checks:**
-   - The file must be 25 MB or smaller.
-   - The extension, the declared type, and the file's actual content must agree.
-   - The file is refused if it is encrypted, if it contains PDF JavaScript, launch actions, or embedded files, or if it is a DOCX with macros or a suspicious compression ratio (a zip bomb).
-2. **Duplicates and versions:**
-   - Uploading the exact same file again is refused, with a link to the existing copy.
-   - A different file with the same title becomes a new version. It replaces the old version as "current" only once it has been indexed.
-3. **Indexing by the worker:**
-   - It extracts text with page numbers, headings, and tables, and reports pages that have no text (scanned) instead of skipping them silently.
-   - It splits the text into sections of about 350 tokens, keeping each table together with its heading.
-   - It stores the passages in MongoDB and indexes them in Qdrant, with dense bge-small vectors and BM25 vectors computed locally by FastEmbed.
-4. **Crash recovery:** if the worker is killed, its job's lease expires after 60 seconds and the next worker redoes the job. Indexing can safely run more than once, so nothing is lost or duplicated.
-
-DOCX files have no fixed pages, so their page numbers are estimated from page breaks and marked as estimated.
+- **Not validated or certified** for regulated use. See `docs/compliance-notes.md`.
+- **Small, synthetic evaluation.** It uses 25 letter questions, 59 search questions, and 9 planted contradictions, all written by the same author who wrote the data. Real dossiers are larger and messier.
+- **Real FDA letters:** splitting extracts procedural boilerplate ("you may request a meeting...") as questions. Topic tags for real letters have no gold labels.
+- **A refusal miss:** one unanswerable question (hepatic impairment data) was answered from "not studied" statements, and one answerable question was refused.
+- **Contradiction judging misses population differences:** the 120b judge flagged 2 false alarms that compare different studies or subgroups.
+- **No OCR.** Scanned pages are reported, not read. DOCX page numbers are estimates.
+- **Free Groq plan:** about 2 to 3 letters a day end to end. Drafting runs at about one question per minute because of the token-per-minute limit. Jobs wait for quota and resume on their own.
+- **Human labels pending:** a 20-claim sample (`eval/labels/human_sample.csv`) is waiting for your labels, so for now the model is partly its own judge.
+- **One user per role in the demo.** There is no password reset by email, no SSO, and no multi-factor sign-in.
 
 ## Troubleshooting
 
-- **"MongoDB is not running as a replica set"**: `MONGODB_URI` points to a standalone server. Use the default `mongodb://127.0.0.1:27018/?replicaSet=rs0` and start the app with `scripts/dev.py`.
-- **"Port 27018 is used by another MongoDB"**: set `MONGOD_PORT` and the port in `MONGODB_URI` to a free port.
-- **The private MongoDB won't start**: read `data/mongo/mongod.log`.
-- **Qdrant shows "not ready"**: make sure the Qdrant container is running (`docker ps`). If collections are missing, run `python -m app.cli init`.
-- **Port 5173 or 8000 is in use**: stop the other program. The app uses fixed ports.
-- **A document stays "queued"**: the worker is not running. Start everything with `scripts/dev.py`. The first document processed after a fresh install downloads the embedding models (about 100 MB); run `prefetch-models` beforehand to avoid that wait.
-- **A document failed**: open it on the Documents page to see why (for example "No text could be extracted ... run OCR on it first").
+- **"MongoDB is not running as a replica set":** start with `scripts/dev.py`, or point `MONGODB_URI` at the private instance (`mongodb://127.0.0.1:27018/?replicaSet=rs0`).
+- **"Port 27018 is used by another MongoDB":** set `MONGOD_PORT` and the port in `MONGODB_URI`.
+- **The private MongoDB will not start:** read `data/mongo/mongod.log`.
+- **Qdrant "not ready":** check that the container runs (`docker ps`). Missing collections: `python -m app.cli init`.
+- **A document or letter stays "queued":** the worker is not running (start with `scripts/dev.py`).
+- **"Waiting for Groq quota":** the free daily limit is used up. The job resumes at the time shown. The System status page shows what is left.
+- **"Too many failed attempts":** 5 failed sign-ins in 15 minutes lock that email and address for 15 minutes.
+- **A Qdrant client warning about versions:** the client is pinned to 1.18.x to match the server. Upgrade both together.
+- **Vite reports "Found another Vite dev process":** another dev server for this project is running. Stop it, or use `scripts/e2e.py`, which bypasses the lock for its own copy.

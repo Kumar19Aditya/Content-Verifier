@@ -39,6 +39,8 @@ def _make_test_settings(upload_dir: Path) -> Settings:
             "upload_dir": upload_dir,
             "job_lease_seconds": 5,
             "job_retry_base_seconds": 0.05,
+            # All test clients share one address; the rate-limit test sets its own limit.
+            "login_max_failures": 1000,
         }
     )
     # Hard guard: never run tests against the real database or collections.

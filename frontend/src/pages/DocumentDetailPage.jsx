@@ -71,7 +71,7 @@ function Chunks({ id }) {
   return (
     <ol className="space-y-3">
       {chunks.data.chunks.map((c) => (
-        <li key={c._id} className="rounded-lg border border-slate-200 bg-white p-3">
+        <li key={c._id} className="card p-4">
           <p className="text-xs text-slate-500">
             #{c.position} · {c.kind} · page {c.page_start}
             {c.page_end !== c.page_start && `–${c.page_end}`} · {c.token_count} tokens
@@ -125,7 +125,7 @@ export function DocumentDetailPage() {
           </a>
         }
       />
-      <section className="mb-6 rounded-lg border border-slate-200 bg-white p-4">
+      <section className="card mb-6 p-5">
         <dl className="grid grid-cols-2 gap-4 md:grid-cols-4">
           <Fact label="Status">
             <StatusBadge status={d.status} />

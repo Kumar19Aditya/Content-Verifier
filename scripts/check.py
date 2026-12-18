@@ -85,6 +85,12 @@ def main() -> int:
     step("ruff format", [str(TOOLS / "ruff"), "format", "--check", *PY_TARGETS], BACKEND)
     step("mypy", [str(TOOLS / "mypy")], BACKEND)
 
+    step(
+        "secret scan",
+        [str(VENV_PYTHON), str(ROOT / "scripts" / "security_scan.py"), "--secrets"],
+        ROOT,
+    )
+
     ok, message = check_groq_imports()
     print(
         f"\n=== groq import rule ===\n{message}\n--- groq import rule: {'PASS' if ok else 'FAIL'}"

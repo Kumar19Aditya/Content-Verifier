@@ -1,9 +1,6 @@
-const STYLES = {
-  queued: 'bg-slate-100 text-slate-700',
-  processing: 'bg-blue-100 text-blue-800',
-  ready: 'bg-green-100 text-green-800',
-  failed: 'bg-red-100 text-red-800',
-};
+import { Badge } from './ui/Badge.jsx';
+
+const TONES = { queued: 'slate', processing: 'blue', ready: 'green', failed: 'red' };
 
 const STAGES = {
   queued: 'Waiting for the worker',
@@ -17,11 +14,9 @@ const STAGES = {
 
 export function StatusBadge({ status }) {
   return (
-    <span
-      className={`rounded-full px-2 py-0.5 text-xs font-semibold ${STYLES[status] ?? STYLES.queued}`}
-    >
+    <Badge tone={TONES[status] ?? 'slate'} dot pulse={status === 'processing'}>
       {status}
-    </span>
+    </Badge>
   );
 }
 

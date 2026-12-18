@@ -12,6 +12,9 @@ python -m app.cli llm-ping          # one real Groq call to each model (uses 2 r
 python -m app.cli upload-letters    # synthetic letters and the prepared FDA letters
 python -m app.cli import-precedents # past approved answers (data/synthetic/past_answers.json)
 python -m app.cli scan-facts        # extract facts and find contradictions (uses the quota)
+python -m app.cli backup            # back up this app's database and uploads to data/backups/
+python -m app.cli restore <folder>  # restore a backup into this app's empty database
+python -m app.cli reset-demo        # delete this app's data and seed the demo again
 """
 
 from __future__ import annotations
@@ -368,6 +371,66 @@ async def _scan_facts() -> int:
     return 0
 
 
+async def _backup() -> int:
+    from app.maintenance import backup
+
+    settings = get_settings()
+    res = open_resources(settings)
+    try:
+        dest = await backup(res, PROJECT_ROOT / "data" / "backups")
+    finally:
+        await res.close()
+    manifest = json.loads((dest / "manifest.json").read_text(encoding="utf-8"))
+    print(f"Backup written to {dest}")
+    print(
+        f"  {sum(manifest['collections'].values())} documents in "
+        f"{len(manifest['collections'])} collections, {len(manifest['files'])} files"
+    )
+    return 0
+
+
+def _confirm(prompt: str, expected: str) -> bool:
+    return input(f"{prompt}\nType '{expected}' to continue: ").strip() == expected
+
+
+async def _restore(folder: str) -> int:
+    from app.maintenance import restore
+
+    settings = get_settings()
+    res = await _open_checked(settings)
+    if res is None:
+        return 2
+    try:
+        result = await restore(res, Path(folder), get_embedder(settings))
+    except ValueError as exc:
+        print(f"Restore refused: {exc}")
+        return 1
+    finally:
+        await res.close()
+    print(json.dumps(result, indent=2))
+    return 0 if result["audit_chain_ok"] else 1
+
+
+async def _reset_demo(with_letters: bool) -> int:
+    from app.maintenance import wipe
+
+    settings = get_settings()
+    res = await _open_checked(settings)
+    if res is None:
+        return 2
+    try:
+        print(json.dumps(await wipe(res), indent=2))
+    finally:
+        await res.close()
+    for step in (_seed(False), _seed_product(), _upload_dossier(), _import_precedents()):
+        code = await step
+        if code:
+            return code
+    if with_letters:
+        return await _upload_letters()
+    return 0
+
+
 def _confirm_rebuild() -> bool:
     settings = get_settings()
     answer = input(
@@ -411,6 +474,16 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("upload-letters", help="Upload the synthetic and prepared FDA letters")
     sub.add_parser("import-precedents", help="Import past approved answers")
     sub.add_parser("scan-facts", help="Extract facts and find contradictions")
+    sub.add_parser("backup", help="Back up this app's database and uploads")
+    restore_parser = sub.add_parser("restore", help="Restore a backup into the empty database")
+    restore_parser.add_argument("folder")
+    reset = sub.add_parser("reset-demo", help="Delete this app's data and seed the demo")
+    reset.add_argument(
+        "--with-letters",
+        action="store_true",
+        help="Also upload the synthetic and FDA letters (splitting uses quota)",
+    )
+    reset.add_argument("--yes", action="store_true", help="Do not ask for confirmation")
     rebuild = sub.add_parser("rebuild-qdrant", help="Rebuild Qdrant from MongoDB")
     rebuild.add_argument("--yes", action="store_true", help="Do not ask for confirmation")
     args = parser.parse_args(argv)
@@ -427,6 +500,27 @@ def main(argv: list[str] | None = None) -> int:
         return asyncio.run(_upload_dossier())
     if args.command == "prefetch-models":
         return asyncio.run(_prefetch_models())
+    if args.command == "backup":
+        return asyncio.run(_backup())
+    if args.command == "restore":
+        settings = get_settings()
+        if not _confirm(
+            f"Restore {args.folder} into database {settings.mongodb_db}.", settings.mongodb_db
+        ):
+            print("Cancelled.")
+            return 1
+        return asyncio.run(_restore(args.folder))
+    if args.command == "reset-demo":
+        settings = get_settings()
+        if not args.yes and not _confirm(
+            f"This deletes database {settings.mongodb_db}, every Qdrant collection starting "
+            f"with {settings.qdrant_prefix}, and {settings.upload_dir}. Nothing else is "
+            "touched. Then the demo is seeded again with new passwords.",
+            "RESET",
+        ):
+            print("Cancelled.")
+            return 1
+        return asyncio.run(_reset_demo(args.with_letters))
     if args.command == "scan-facts":
         return asyncio.run(_scan_facts())
     if args.command == "import-precedents":

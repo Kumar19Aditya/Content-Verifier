@@ -69,6 +69,8 @@ Run from the project folder. Scripts switch to `.venv` by themselves.
 - Evaluation: `cd backend && ../.venv/Scripts/python ../eval/run.py` (from stored results, no LLM); `--live` first fills missing live results (quota, resumable; stops with a resume time); `--save-baseline` writes `eval/baseline.json` -> `eval/reports/evaluation.md`
 - Quality gate (in `scripts/check.py` unless `--skip-quality`): `cd backend && ../.venv/Scripts/python ../eval/check_quality.py`
 - Human labels: `../.venv/Scripts/python ../eval/human_agreement.py --sample` (writes `eval/labels/human_sample.csv`), fill `human_label`, then run it again without `--sample`
+- Security scan: `python scripts/security_scan.py` (secrets + pip-audit + npm audit; `--secrets` is offline and runs in check.py)
+- Backup / restore / reset (only this app's data): `cd backend && ../.venv/Scripts/python -m app.cli backup | restore <folder> | reset-demo` (restore and reset ask for confirmation)
 - One real Groq call to each model (2 requests): `cd backend && ../.venv/Scripts/python -m app.cli llm-ping`
 - Rebuild Qdrant from MongoDB: `cd backend && ../.venv/Scripts/python -m app.cli rebuild-qdrant` (asks for confirmation; touches only `ha_copilot_*` collections)
 - Tests use `EMBEDDER=fake` (no model downloads) and throwaway databases; `tests/test_worker_crash.py` starts real worker processes and kills one mid-job.

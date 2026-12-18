@@ -163,3 +163,12 @@ The user chose to share the existing `citelens-qdrant` container: `QDRANT_URL=ht
 - **Drafting quality is recomputed with the current code checks** against the stored model output and support verdicts, so improvements to checks show up without new LLM calls.
 - **The quality gate allows a drop of at most 0.02 per measure** (about one item in fifty). Search is included, using the local models (about 2.5 minutes).
 - **The human sample is 20 claims** drawn with seed 11 from the live drafts. Agreement compares the human label with the app's status (supported, needs_review = partial, unsupported).
+
+## 2026-12-18: Phase 12 choices
+
+- **Sign-in rate limiting is stored in MongoDB** (`login_attempts`, with TTL) per email and per client address, so it survives restarts and is shared between processes. A successful sign-in clears the email's failures.
+- **Backups use extended-JSON lines per collection,** plus the uploaded files and a manifest with SHA-256 hashes. `mongodump` is not needed.
+  - Restore requires an empty target database. It checks the file hashes and document counts, verifies the audit chain, and rebuilds Qdrant.
+  - Backups are written to `data/backups/` (ignored by git) and are not encrypted.
+- **The secret scan runs offline in `check.py`.** The dependency audits need the network, so they are a separate command.
+- **UI polish:** Documents, Document detail, and Audit log moved to the shared design system. The audit filter lists every action. The chart tooltip no longer covers the bar.

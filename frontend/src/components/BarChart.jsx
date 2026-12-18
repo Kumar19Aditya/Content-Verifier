@@ -81,7 +81,7 @@ export function BarChart({ title, data, unit = '', valueLabel = 'Count', formatV
                     role="tooltip"
                     initial={{ opacity: 0, y: 4 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="pointer-events-none absolute -top-9 left-36 z-10 rounded-lg bg-slate-900 px-2.5 py-1.5 text-xs whitespace-nowrap text-white shadow-lg"
+                    className="pointer-events-none absolute -top-8 right-0 z-10 rounded-lg bg-slate-900 px-2.5 py-1.5 text-xs whitespace-nowrap text-white shadow-lg"
                   >
                     {d.detail}
                   </motion.div>

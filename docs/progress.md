@@ -1,6 +1,6 @@
 # Progress
 
-Current phase: **Phase 12 next (Phases 1-11 complete)**
+Current phase: **All phases complete (1-12).** The only open item is the human labels for the Phase 11 sample.
 
 - [x] Phase 0: Plan (approved 2026-12-17; MongoDB = private mongod, Qdrant = shared citelens container)
 - [x] Phase 1: Foundation
@@ -14,7 +14,7 @@ Current phase: **Phase 12 next (Phases 1-11 complete)**
 - [x] Phase 9: Review, approval, and signature
 - [x] Phase 10: Dashboard and data science
 - [x] Phase 11: Evaluation (human labels pending: see below)
-- [ ] Phase 12: Local polish and demo
+- [x] Phase 12: Local polish and demo
 
 ## Log
 
@@ -124,17 +124,6 @@ Current phase: **Phase 12 next (Phases 1-11 complete)**
 
   The small dossier puts recall near its ceiling; MRR shows the reranking gain. Weak-evidence threshold 0.0: it refuses 7 of the 10 unanswerable and 0 of the 15 answerable letter questions in code.
 
-## Next session: continue from Phase 7
-
-Phases 7-12 are not built yet:
-- 7: cited drafting with quote and number checks, the support check, an answer editor, and the hidden-instruction test
-- 8: contradiction warnings
-- 9: review, approval, and signature, DOCX export, and the Playwright journey
-- 10: dashboard and data science
-- 11: the evaluation harness
-- 12: polish, backup and restore, README, compliance notes, and the demo script
-
-The frontend still needs a visual pass on the older Documents and Audit pages.
 
 - 2026-12-18: Phases 7-9 built. They are committed together because they share files (workflow, questions API, drafting hooks).
 
@@ -196,3 +185,17 @@ The frontend still needs a visual pass on the older Documents and Audit pages.
 - [x] **A local check fails when quality drops below the baseline:** `eval/check_quality.py`, run by `scripts/check.py`. It was shown to fail when a baseline value was raised above the current result.
 - [x] **The evaluation resumes after quota limits:** `eval/run.py --live` reuses saved progress and the LLM cache, and stops with a resume time. Automated tests use saved data and the fake LLM only.
 - [ ] **Human labels (waiting for you):** 20 randomly sampled claims are in `eval/labels/human_sample.csv`. Fill in `human_label` (supported, partial, or unsupported) by reading the cited passage, then run `eval/human_agreement.py`. The report shows "Pending" until then.
+
+## Phase 12 "Done when"
+
+- [x] **Bound to 127.0.0.1.** The API refuses any non-loopback `API_HOST` (tested). Vite listens on 127.0.0.1 and the private MongoDB on 127.0.0.1.
+- [x] **Sign-in rate limits:** 5 failures per email or address in 15 minutes give 429 (tested). Wrong signature passwords count too.
+- [x] **Dependency and secret scan.** pip-audit found no known vulnerabilities and npm audit found 0. The secret scan of 244 files found 0 secrets, and it caught a key planted to test it.
+- [x] **Backup and restore of only this app's database.**
+  - Tested restore into an empty database: identical counts, an intact audit chain, a Qdrant rebuild, and working search.
+  - Restoring into a non-empty database is refused, and a wipe of the copy left the original untouched.
+- [x] **`reset-demo`** asks for confirmation and touches only `MONGODB_DB`, the `QDRANT_PREFIX` collections, and the upload folder. It then seeds the demo again.
+- [x] **README** with screenshots, architecture, local setup, troubleshooting, evaluation results, and limitations.
+- [x] **`docs/compliance-notes.md`** maps features to 21 CFR Part 11 ideas and states clearly that the app is not validated.
+- [x] **`docs/demo-script.md`,** a 5-minute walkthrough.
+- [ ] **"A new person can set up and run the demo using only the README"** has not been checked by an actual new person on another computer. The README steps match the commands used to build this demo.

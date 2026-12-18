@@ -256,3 +256,35 @@ async def test_login_helper_returns_csrf(client: httpx.AsyncClient, make_user: M
     user = await make_user(Role.COORDINATOR)
     csrf = await login(client, user["email"], user["password"])
     assert csrf == client.cookies[CSRF_COOKIE]
+
+
+async def test_login_rate_limit(
+    client: httpx.AsyncClient, make_user: MakeUser, resources: Resources
+) -> None:
+    user = await make_user(Role.EXPERT)
+    await resources.db["login_attempts"].delete_many({})
+    original = resources.settings
+    resources.settings = original.model_copy(update={"login_max_failures": 5})
+    try:
+        for _ in range(5):
+            r = await client.post(
+                "/api/auth/login", json={"email": user["email"], "password": "wrong-password-x"}
+            )
+            assert r.status_code == 401
+        blocked = await client.post(
+            "/api/auth/login", json={"email": user["email"], "password": TEST_PASSWORD}
+        )
+        assert blocked.status_code == 429  # even the right password is refused for now
+        assert blocked.json()["error"]["code"] == "too_many_attempts"
+        assert blocked.json()["error"]["details"]["retry_after_seconds"] > 0
+    finally:
+        resources.settings = original
+        await resources.db["login_attempts"].delete_many({})
+
+
+def test_api_host_must_be_loopback() -> None:
+    from pydantic import ValidationError
+
+    with pytest.raises(ValidationError):
+        Settings(api_host="0.0.0.0")  # noqa: S104
+    assert Settings(api_host="127.0.0.1").api_host == "127.0.0.1"

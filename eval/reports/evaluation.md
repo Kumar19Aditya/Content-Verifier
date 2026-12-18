@@ -1,6 +1,6 @@
 # Evaluation report
 
-Generated 2026-12-18 17:45 UTC from the `ha_copilot` database and stored live results. Models: `openai/gpt-oss-20b` (splitting, tagging, support checks, facts) and `openai/gpt-oss-120b` (drafting, conflict judging).
+Generated 2026-12-18 18:02 UTC from the `ha_copilot` database and stored live results. Models: `openai/gpt-oss-20b` (splitting, tagging, support checks, facts) and `openai/gpt-oss-120b` (drafting, conflict judging).
 
 | Area | Measure | Value | Baseline | n |
 |---|---|---|---|---|
@@ -10,7 +10,7 @@ Generated 2026-12-18 17:45 UTC from the `ha_copilot` database and stored live re
 | Search | Recall@10 (hybrid + rerank) | 0.97 | 0.97 | 59 |
 | Search | MRR | 0.82 | 0.82 | 59 |
 | Drafting | Share of claims supported by their sources | 0.85 | 0.85 | 34 |
-| Refusal | Share of unanswerable questions refused | 0.90 | 0.99 | 10 |
+| Refusal | Share of unanswerable questions refused | 0.90 | 0.90 | 10 |
 | Refusal | Share of answerable questions wrongly refused (lower is better) | 0.07 | — | 14 |
 | Contradictions | Precision | 0.91 | 0.91 | 22 |
 | Contradictions | Recall (planted found) | 1.00 | 1.00 | 9 |

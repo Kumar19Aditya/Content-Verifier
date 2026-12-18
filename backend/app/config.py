@@ -5,7 +5,7 @@ from __future__ import annotations
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import BaseModel, Field, SecretStr
+from pydantic import BaseModel, Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -56,6 +56,8 @@ class Settings(BaseSettings):
         ]
     )
     cookie_secure: bool = False
+    login_max_failures: int = 5
+    login_window_minutes: int = 15
     session_idle_minutes: int = 30
     session_absolute_hours: int = 8
     demo_credentials_file: Path = PROJECT_ROOT / "data" / "demo_users.txt"
@@ -99,6 +101,14 @@ class Settings(BaseSettings):
     job_max_attempts: int = 3
     job_poll_seconds: float = 1.0
     job_retry_base_seconds: float = 5.0
+
+    @field_validator("api_host")
+    @classmethod
+    def _loopback_only(cls, value: str) -> str:
+        """The app runs only on this computer: never listen on a network interface."""
+        if value not in ("127.0.0.1", "localhost", "::1"):
+            raise ValueError("API_HOST must be a loopback address (127.0.0.1).")
+        return value
 
     @property
     def qdrant_chunks_collection(self) -> str:

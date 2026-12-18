@@ -26,6 +26,7 @@ from pymongo.asynchronous.client_session import AsyncClientSession
 
 from app.audit.chain import Actor, audited_transaction, record_event, utc_now_ms
 from app.auth.passwords import verify_password
+from app.auth.ratelimit import check_allowed, record_failure
 from app.conflicts.service import SCAN_JOB, blocking_conflicts
 from app.db.mongo import Document
 from app.errors import AppError
@@ -88,7 +89,12 @@ async def approve_and_sign(
     if meaning not in MEANINGS:
         raise AppError(422, "validation_error", "Unknown signature meaning.")
     user = await res.db["users"].find_one({"_id": _oid(actor.id or "", "User")})
+    s = res.settings
+    await check_allowed(
+        res.db, actor.email, "signature", s.login_max_failures, s.login_window_minutes
+    )
     if user is None or not verify_password(user.get("password_hash"), password):
+        await record_failure(res.db, actor.email, "signature", s.login_window_minutes)
         raise AppError(
             401,
             "invalid_signature_password",

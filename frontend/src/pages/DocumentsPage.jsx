@@ -13,6 +13,10 @@ import { formatBytes, formatUtc } from '../lib/format.js';
 import { PageHeader } from '../components/PageHeader.jsx';
 import { EmptyState, ErrorState, LoadingState } from '../components/States.jsx';
 import { JobProgress, StatusBadge } from '../components/StatusBadge.jsx';
+import { Button } from '../components/ui/Button.jsx';
+import { Card } from '../components/ui/Card.jsx';
+import { inputClass } from '../components/ui/Field.jsx';
+import { FileUp } from 'lucide-react';
 
 const ACTIVE = new Set(['queued', 'processing']);
 
@@ -71,12 +75,14 @@ function UploadPanel({ productId }) {
   const duplicate = upload.error?.code === 'duplicate_document' ? upload.error.details : null;
 
   return (
-    <section
-      aria-label="Upload a document"
-      className="mb-6 rounded-lg border border-slate-200 bg-white p-4"
-    >
-      <h2 className="font-semibold">Upload a document</h2>
-      <p className="mt-1 rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-900">
+    <Card aria-label="Upload a document" className="mb-6 p-5">
+      <div className="flex items-center gap-3">
+        <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand-50 text-brand-700">
+          <FileUp className="h-4 w-4" aria-hidden="true" />
+        </span>
+        <h2 className="font-semibold">Upload a document</h2>
+      </div>
+      <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900 ring-1 ring-amber-100">
         Upload only public or synthetic documents. Their text is later sent to the Groq API on its
         free plan. PDF or DOCX, up to 25 MB; files with macros, scripts, or encryption are refused.
       </p>
@@ -94,7 +100,7 @@ function UploadPanel({ productId }) {
             type="file"
             accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
             onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-            className="mt-1 block w-full text-sm"
+            className="mt-1.5 block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:font-medium file:text-brand-700"
           />
         </label>
         <label className="text-sm">
@@ -103,7 +109,7 @@ function UploadPanel({ productId }) {
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="From the file name"
-            className="mt-1 block w-full rounded-md border border-slate-300 px-2 py-1.5 text-sm"
+            className={inputClass}
           />
         </label>
         <label className="text-sm">
@@ -111,7 +117,7 @@ function UploadPanel({ productId }) {
           <select
             value={docType}
             onChange={(e) => setDocType(e.target.value)}
-            className="mt-1 block w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm"
+            className={inputClass}
           >
             {(types.data?.doc_types ?? ['clinical']).map((t) => (
               <option key={t} value={t}>
@@ -121,13 +127,9 @@ function UploadPanel({ productId }) {
           </select>
         </label>
         <div className="md:col-span-4">
-          <button
-            type="submit"
-            disabled={!file || upload.isPending}
-            className="rounded-md bg-blue-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-50"
-          >
+          <Button type="submit" icon={FileUp} disabled={!file} loading={upload.isPending}>
             {upload.isPending ? 'Uploading…' : 'Upload'}
-          </button>
+          </Button>
           <span className="ml-3 text-xs text-slate-500">
             Same title as an existing document = a new version.
           </span>
@@ -149,15 +151,15 @@ function UploadPanel({ productId }) {
           )}
         </p>
       )}
-    </section>
+    </Card>
   );
 }
 
 function DocumentsTable({ documents }) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
-      <table className="min-w-full divide-y divide-slate-200 text-sm">
-        <thead className="bg-slate-50 text-left text-xs font-semibold text-slate-600">
+    <div className="card overflow-x-auto">
+      <table className="min-w-full divide-y divide-slate-100 text-sm">
+        <thead className="bg-slate-50/80 text-left text-xs font-semibold text-slate-500">
           <tr>
             <th className="px-3 py-2">Title</th>
             <th className="px-3 py-2">Version</th>
@@ -171,11 +173,14 @@ function DocumentsTable({ documents }) {
         </thead>
         <tbody className="divide-y divide-slate-100 align-top">
           {documents.map((d) => (
-            <tr key={d.id} className={d.is_current || d.status !== 'ready' ? '' : 'text-slate-500'}>
+            <tr
+              key={d.id}
+              className={`align-top transition hover:bg-slate-50/70 ${d.is_current || d.status !== 'ready' ? '' : 'text-slate-500'}`}
+            >
               <td className="px-3 py-2">
                 <Link
                   to={`/documents/${d.id}`}
-                  className="font-medium text-blue-800 hover:underline"
+                  className="font-medium text-slate-900 hover:text-brand-700"
                 >
                   {d.title}
                 </Link>
@@ -268,6 +273,7 @@ export function DocumentsPage() {
   return (
     <>
       <PageHeader
+        eyebrow="Dossier"
         title="Documents"
         description="The dossier documents that answers cite. Status updates live."
         actions={

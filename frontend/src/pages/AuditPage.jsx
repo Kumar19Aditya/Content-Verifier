@@ -13,6 +13,22 @@ const ACTIONS = [
   'user.create',
   'user.update',
   'user.password_set',
+  'document.upload',
+  'document.processed',
+  'letter.upload',
+  'letter.split',
+  'letter.export',
+  'question.edit',
+  'question.merge',
+  'question.split',
+  'question.status',
+  'draft.create',
+  'draft.checked',
+  'signature.create',
+  'comment.create',
+  'conflict.detected',
+  'conflict.resolve',
+  'precedent.import',
 ];
 
 function formatTime(iso) {
@@ -32,7 +48,7 @@ function Value({ value }) {
 function VerifyPanel() {
   const verify = useMutation({ mutationFn: verifyAudit });
   return (
-    <div className="mb-6 rounded-lg border border-slate-200 bg-white p-4">
+    <div className="card mb-6 p-5">
       <div className="flex items-center justify-between gap-4">
         <div>
           <h2 className="font-semibold">Hash chain</h2>
@@ -45,7 +61,7 @@ function VerifyPanel() {
           type="button"
           onClick={() => verify.mutate()}
           disabled={verify.isPending}
-          className="shrink-0 rounded-md bg-slate-800 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-900 disabled:opacity-50"
+          className="inline-flex h-9 shrink-0 items-center gap-2 rounded-lg bg-slate-900 px-3.5 text-sm font-medium text-white transition hover:bg-slate-800 disabled:opacity-50"
         >
           {verify.isPending ? 'Verifying…' : 'Verify chain'}
         </button>
@@ -124,9 +140,9 @@ export function AuditPage() {
   else
     body = (
       <>
-        <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
-          <table className="min-w-full divide-y divide-slate-200 text-sm">
-            <thead className="bg-slate-50 text-left text-xs font-semibold text-slate-600">
+        <div className="card overflow-x-auto">
+          <table className="min-w-full divide-y divide-slate-100 text-sm">
+            <thead className="bg-slate-50/80 text-left text-xs font-semibold text-slate-500">
               <tr>
                 <th className="px-3 py-2">#</th>
                 <th className="px-3 py-2">When</th>
@@ -182,6 +198,7 @@ export function AuditPage() {
   return (
     <>
       <PageHeader
+        eyebrow="Compliance"
         title="Audit log"
         description="Every change to regulated data, newest first. Append-only."
         actions={

@@ -21,6 +21,11 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("expires_at", ASCENDING)], expireAfterSeconds=0, name="expires_ttl"),
         IndexModel([("user_id", ASCENDING)], name="user"),
     ],
+    "login_attempts": [
+        IndexModel([("email", ASCENDING), ("at", ASCENDING)], name="email_at"),
+        IndexModel([("ip", ASCENDING), ("at", ASCENDING)], name="ip_at"),
+        IndexModel([("expires_at", ASCENDING)], expireAfterSeconds=0, name="expires_ttl"),
+    ],
     "products": [
         IndexModel([("name", ASCENDING)], unique=True, name="name_unique"),
     ],

@@ -76,5 +76,5 @@ test('letter upload to signed export', async ({ page }) => {
   await page.getByRole('link', { name: 'Audit log' }).click();
   await page.getByRole('button', { name: 'Verify chain' }).click();
   await expect(page.getByText(/Chain intact/)).toBeVisible();
-  await expect(page.getByText('signature.create').first()).toBeVisible();
+  await expect(page.getByRole('table').getByText('signature.create').first()).toBeVisible();
 });
