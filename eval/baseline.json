@@ -1,0 +1,11 @@
+{
+  "splitting_precision": 1.0,
+  "splitting_recall": 1.0,
+  "tagging_macro_f1": 0.7799,
+  "search_recall_at_10": 0.9661,
+  "search_mrr": 0.8234,
+  "drafting_supported_share": 0.8529,
+  "refusal_share": 0.9,
+  "contradiction_precision": 0.9091,
+  "contradiction_recall": 1.0
+}

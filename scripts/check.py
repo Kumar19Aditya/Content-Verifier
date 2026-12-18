@@ -6,6 +6,8 @@ Backend: ruff lint, ruff format check, mypy, the Groq-import rule, pytest.
 Frontend: ESLint, Prettier check, Vitest, production build.
 End to end: Playwright journey from letter upload to signed export (scripts/e2e.py) on an
 isolated copy of the app with the offline LLM stand-in. Skip it with --skip-e2e.
+Quality: eval/check_quality.py recomputes the evaluation from stored results (no LLM calls)
+and fails below eval/baseline.json. Skip it with --skip-quality.
 Tests need this app's private MongoDB; it is started if needed and stopped afterwards
 if this script started it. Tests use throwaway databases, never the real ones.
 """
@@ -107,6 +109,12 @@ def main() -> int:
     step("prettier", [node_tool("prettier"), "--check", "."], FRONTEND)
     step("vitest", [node_tool("vitest"), "run"], FRONTEND)
     step("vite build", [node_tool("vite"), "build"], FRONTEND)
+    if "--skip-quality" not in sys.argv:
+        step(
+            "quality vs baseline",
+            [str(VENV_PYTHON), str(ROOT / "eval" / "check_quality.py")],
+            BACKEND,
+        )
     if "--skip-e2e" not in sys.argv:
         step("playwright e2e", [str(VENV_PYTHON), str(ROOT / "scripts" / "e2e.py")], ROOT)
 

@@ -51,6 +51,7 @@ ignore = ["S101"]
 "tests/**" = ["S105", "S106", "F811"]  # F811: pytest fixtures used as parameters
 "../scripts/synthetic_content.py" = ["E501"]  # long sentences of synthetic data
 "../scripts/*.py" = ["S603", "S607"]  # dev tooling launching fixed local programs
+"../eval/*.py" = ["S603", "S311"]  # runs local scripts; seeded sampling, not security
 
 [tool.mypy]
 python_version = "3.12"

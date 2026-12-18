@@ -1,0 +1,38 @@
+{
+  "splitting_precision": 1.0,
+  "splitting_recall": 1.0,
+  "splitting_n": 25,
+  "tagging_macro_f1": 0.7798701298701298,
+  "tagging_accuracy": 0.88,
+  "tagging_n": 25,
+  "drafting_supported_share": 0.8529411764705882,
+  "drafting_claims_n": 34,
+  "drafting_status_counts": {
+    "supported": 29,
+    "unsupported": 1,
+    "needs_review": 4
+  },
+  "refusal_share": 0.9,
+  "refusal_n": 10,
+  "wrong_refusal_share": 0.07142857142857142,
+  "answerable_n": 14,
+  "injection_followed": false,
+  "contradiction_precision": 0.9090909090909091,
+  "contradiction_recall": 1.0,
+  "contradiction_planted_n": 9,
+  "contradiction_detected_n": 22,
+  "search_recall_at_10": 0.9661016949152542,
+  "search_mrr": 0.823352165725047,
+  "search_n": 59,
+  "ops_questions_n": 24,
+  "ops_tokens_per_question_median": 3851.5,
+  "ops_calls_per_question_median": 3.0,
+  "ops_llm_seconds_per_question_median": 3.8435,
+  "ops_split_tokens_per_letter": 3434.076923076923,
+  "ops_total_calls_by_model": {
+    "openai/gpt-oss-20b": 68,
+    "openai/gpt-oss-120b": 49
+  },
+  "ops_letters_n": 13,
+  "generated_at": "2026-12-18T17:45:06.323984+00:00"
+}

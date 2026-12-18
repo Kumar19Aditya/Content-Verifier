@@ -1,6 +1,6 @@
 # Progress
 
-Current phase: **Phase 11 next (Phases 1-10 complete)**
+Current phase: **Phase 12 next (Phases 1-11 complete)**
 
 - [x] Phase 0: Plan (approved 2026-12-17; MongoDB = private mongod, Qdrant = shared citelens container)
 - [x] Phase 1: Foundation
@@ -13,7 +13,7 @@ Current phase: **Phase 11 next (Phases 1-10 complete)**
 - [x] Phase 8: Contradiction warnings
 - [x] Phase 9: Review, approval, and signature
 - [x] Phase 10: Dashboard and data science
-- [ ] Phase 11: Evaluation
+- [x] Phase 11: Evaluation (human labels pending: see below)
 - [ ] Phase 12: Local polish and demo
 
 ## Log
@@ -177,3 +177,22 @@ The frontend still needs a visual pass on the older Documents and Audit pages.
     Limitations are stated (small set, synthetic data, labels by one author, no gold labels for FDA questions).
   - **No delay model:** explained, with the real data it would need.
 - **Dashboard:** status, topic mix, median time per stage (from the audit trail), upcoming deadlines, and stat tiles. Accessible single-series bar charts with a table view and hover tooltips.
+
+## Phase 11 "Done when"
+
+- [x] **A baseline report exists** (`eval/reports/evaluation.md`, `eval/baseline.json`):
+
+  | Measure | Baseline |
+  |---|---|
+  | Splitting precision / recall | 1.00 / 1.00 (n=25) |
+  | Tagging macro F1 | 0.78 |
+  | Search recall@10 / MRR | 0.97 / 0.82 (n=59) |
+  | Share of claims supported | 0.85 (n=34) |
+  | Unanswerable questions refused | 0.90 (n=10); wrong refusals 0.07 (n=14) |
+  | Contradiction precision / recall | 0.91 / 1.00 (planted n=9) |
+  | Per drafted question (median) | 3,852 tokens, 3 LLM calls, 3.8 s of LLM time |
+
+  Failure examples and sample sizes are included.
+- [x] **A local check fails when quality drops below the baseline:** `eval/check_quality.py`, run by `scripts/check.py`. It was shown to fail when a baseline value was raised above the current result.
+- [x] **The evaluation resumes after quota limits:** `eval/run.py --live` reuses saved progress and the LLM cache, and stops with a resume time. Automated tests use saved data and the fake LLM only.
+- [ ] **Human labels (waiting for you):** 20 randomly sampled claims are in `eval/labels/human_sample.csv`. Fill in `human_label` (supported, partial, or unsupported) by reading the cited passage, then run `eval/human_agreement.py`. The report shows "Pending" until then.

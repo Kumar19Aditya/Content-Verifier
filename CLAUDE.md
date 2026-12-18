@@ -66,6 +66,9 @@ Run from the project folder. Scripts switch to `.venv` by themselves.
 - Contradictions: `cd backend && ../.venv/Scripts/python -m app.cli scan-facts` (quota), then `../.venv/Scripts/python ../eval/contradiction_report.py`
 - End-to-end browser test: `python scripts/e2e.py` (isolated copy on ports 8100/5180, offline LLM stand-in, cleans up after itself); included in `scripts/check.py` unless `--skip-e2e`
 - Data science report (at most 2 small LLM calls, cached): `cd backend && ../.venv/Scripts/python ../eval/data_science.py` -> `eval/reports/data_science.md`
+- Evaluation: `cd backend && ../.venv/Scripts/python ../eval/run.py` (from stored results, no LLM); `--live` first fills missing live results (quota, resumable; stops with a resume time); `--save-baseline` writes `eval/baseline.json` -> `eval/reports/evaluation.md`
+- Quality gate (in `scripts/check.py` unless `--skip-quality`): `cd backend && ../.venv/Scripts/python ../eval/check_quality.py`
+- Human labels: `../.venv/Scripts/python ../eval/human_agreement.py --sample` (writes `eval/labels/human_sample.csv`), fill `human_label`, then run it again without `--sample`
 - One real Groq call to each model (2 requests): `cd backend && ../.venv/Scripts/python -m app.cli llm-ping`
 - Rebuild Qdrant from MongoDB: `cd backend && ../.venv/Scripts/python -m app.cli rebuild-qdrant` (asks for confirmation; touches only `ha_copilot_*` collections)
 - Tests use `EMBEDDER=fake` (no model downloads) and throwaway databases; `tests/test_worker_crash.py` starts real worker processes and kills one mid-job.

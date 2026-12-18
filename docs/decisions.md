@@ -156,3 +156,10 @@ The user chose to share the existing `citelens-qdrant` container: `QDRANT_URL=ht
 - **Charts follow the bundled dataviz method.** They are single-series horizontal bars in palette slot 1 (`#257de0`), with direct value labels, no legend (one series), tooltips on hover and keyboard focus, a table view per chart, and growth anchored at the baseline. The deadlines are a list, not a chart.
 - **New task `classify_topics`** (gpt-oss-20b, low reasoning). It is used only by the data-science comparison.
 - **scikit-learn** was added as a development dependency for the classical model and clustering.
+
+## 2026-12-18: Phase 11 choices
+
+- **The evaluation reads stored live results by default,** with no LLM calls, so it is repeatable and free. Live work happens only with `--live` and is resumable: drafts already done are skipped, identical calls come from the cache, and on a quota stop the run exits with code 3 and a resume time.
+- **Drafting quality is recomputed with the current code checks** against the stored model output and support verdicts, so improvements to checks show up without new LLM calls.
+- **The quality gate allows a drop of at most 0.02 per measure** (about one item in fifty). Search is included, using the local models (about 2.5 minutes).
+- **The human sample is 20 claims** drawn with seed 11 from the live drafts. Agreement compares the human label with the app's status (supported, needs_review = partial, unsupported).
