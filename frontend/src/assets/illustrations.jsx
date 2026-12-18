@@ -1,17 +1,20 @@
 /* Original inline SVG illustrations for the app (no external images). Decorative ones are
    aria-hidden; the logo has an accessible name. */
+import { useId } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 
 export function LogoMark({ className = 'h-9 w-9' }) {
+  // A unique gradient id per copy: duplicate ids break the logo when one copy is hidden.
+  const gid = `lm-${useId().replace(/:/g, '')}`;
   return (
     <svg viewBox="0 0 40 40" className={className} role="img" aria-label="HA Question Copilot">
       <defs>
-        <linearGradient id="lm-g" x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#608cfa" />
           <stop offset="1" stopColor="#2dd4bf" />
         </linearGradient>
       </defs>
-      <rect width="40" height="40" rx="11" fill="url(#lm-g)" />
+      <rect width="40" height="40" rx="11" fill={`url(#${gid})`} />
       <path
         d="M12 11h11l5 5v13a2 2 0 0 1-2 2H12a2 2 0 0 1-2-2V13a2 2 0 0 1 2-2Z"
         fill="#fff"

@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigation } from 'react-router';
-import { LayoutGroup, motion } from 'motion/react';
-import { FlaskConical, LogOut, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
+import { FlaskConical, LogOut, Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
 import { LogoMark } from '../assets/illustrations.jsx';
 import { hasPermission, useLogout, useMe } from '../lib/auth.js';
 import { NAV_ITEMS, ROLE_LABELS } from '../lib/nav.js';
@@ -16,10 +16,22 @@ function initials(name = '') {
     .toUpperCase();
 }
 
-function SideNav({ items, collapsed }) {
+function Brand({ collapsed = false }) {
   return (
-    <nav aria-label="Main" className="flex-1 space-y-1 px-3 py-4">
-      <LayoutGroup id="sidenav">
+    <div className="flex items-center gap-3">
+      <LogoMark className="h-9 w-9 shrink-0" />
+      <div className={collapsed ? 'sr-only' : ''}>
+        <p className="text-sm leading-tight font-semibold">HA Question Copilot</p>
+        <p className="text-xs text-slate-400">Drafts for people to review</p>
+      </div>
+    </div>
+  );
+}
+
+function SideNav({ items, collapsed, id, onNavigate }) {
+  return (
+    <nav aria-label="Main" className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
+      <LayoutGroup id={id}>
         {items.map((item) => {
           const Icon = item.icon;
           return (
@@ -28,6 +40,7 @@ function SideNav({ items, collapsed }) {
               to={item.to}
               end={item.end}
               title={collapsed ? item.label : undefined}
+              onClick={onNavigate}
               className={({ isActive }) =>
                 [
                   'relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors',
@@ -39,7 +52,7 @@ function SideNav({ items, collapsed }) {
                 <>
                   {isActive && (
                     <motion.span
-                      layoutId="nav-active"
+                      layoutId={`${id}-active`}
                       className="absolute inset-0 rounded-xl bg-gradient-to-r from-brand-600/90 to-brand-500/60 shadow-lg shadow-brand-900/40"
                       transition={{ type: 'spring', stiffness: 420, damping: 34 }}
                     />
@@ -89,31 +102,43 @@ function UserMenu({ user, collapsed }) {
   );
 }
 
+const SIDEBAR_BG = 'bg-gradient-to-b from-ink via-[#0f1a3a] to-brand-950 text-white';
+
 export function Layout() {
   const navigation = useNavigation();
   const location = useLocation();
   const { data: user } = useMe();
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(
+    () => typeof localStorage !== 'undefined' && localStorage.getItem('sidebar') === 'collapsed',
+  );
+  const [drawer, setDrawer] = useState(false);
   const items = NAV_ITEMS.filter(
     (item) => !item.permission || hasPermission(user, item.permission),
   );
   const section = location.pathname.split('/')[1] || 'dashboard';
 
+  useEffect(() => {
+    localStorage.setItem('sidebar', collapsed ? 'collapsed' : 'open');
+  }, [collapsed]);
+  useEffect(() => {
+    if (!drawer) return undefined;
+    const onKey = (e) => e.key === 'Escape' && setDrawer(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [drawer]);
+
   return (
     <div className="flex min-h-screen bg-slate-50">
+      {/* Desktop sidebar */}
       <motion.aside
         animate={{ width: collapsed ? 76 : 256 }}
         transition={{ type: 'spring', stiffness: 300, damping: 32 }}
-        className="sticky top-0 flex h-screen shrink-0 flex-col overflow-hidden bg-gradient-to-b from-ink via-[#0f1a3a] to-brand-950 text-white"
+        className={`sticky top-0 hidden h-screen shrink-0 flex-col overflow-hidden lg:flex ${SIDEBAR_BG}`}
       >
-        <div className="flex items-center gap-3 px-5 pt-5 pb-3">
-          <LogoMark className="h-9 w-9 shrink-0" />
-          <div className={collapsed ? 'sr-only' : ''}>
-            <p className="text-sm font-semibold leading-tight">HA Question Copilot</p>
-            <p className="text-xs text-slate-400">Drafts for people to review</p>
-          </div>
+        <div className="px-5 pt-5 pb-3">
+          <Brand collapsed={collapsed} />
         </div>
-        <SideNav items={items} collapsed={collapsed} />
+        <SideNav items={items} collapsed={collapsed} id="sidenav" />
         <button
           type="button"
           onClick={() => setCollapsed((c) => !c)}
@@ -130,29 +155,89 @@ export function Layout() {
         {user && <UserMenu user={user} collapsed={collapsed} />}
       </motion.aside>
 
+      {/* Mobile drawer */}
+      <AnimatePresence>
+        {drawer && (
+          <>
+            <motion.div
+              className="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-[2px] lg:hidden"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setDrawer(false)}
+            />
+            <motion.aside
+              role="dialog"
+              aria-modal="true"
+              aria-label="Navigation"
+              className={`fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col lg:hidden ${SIDEBAR_BG}`}
+              initial={{ x: '-100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '-100%' }}
+              transition={{ type: 'spring', stiffness: 340, damping: 34 }}
+            >
+              <div className="flex items-center justify-between px-5 pt-5 pb-3">
+                <Brand />
+                <button
+                  type="button"
+                  onClick={() => setDrawer(false)}
+                  className="rounded-lg p-1.5 text-slate-300 hover:bg-white/10"
+                  aria-label="Close menu"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+              <SideNav
+                items={items}
+                collapsed={false}
+                id="drawernav"
+                onNavigate={() => setDrawer(false)}
+              />
+              {user && <UserMenu user={user} collapsed={false} />}
+            </motion.aside>
+          </>
+        )}
+      </AnimatePresence>
+
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex items-center justify-between gap-4 border-b border-slate-200/70 bg-white/80 px-6 py-3 backdrop-blur-md">
-          <div className="flex items-center gap-2 text-xs text-amber-900">
-            <FlaskConical className="h-4 w-4 text-amber-500" aria-hidden="true" />
-            <span>
-              Use only public or synthetic documents. Text is sent to the Groq API. The app never
-              sends anything to a regulator.
-            </span>
+        <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/85 backdrop-blur-md">
+          <div className="flex items-center gap-3 px-4 py-2.5 sm:px-6">
+            <button
+              type="button"
+              onClick={() => setDrawer(true)}
+              className="-ml-1 rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden"
+              aria-label="Open menu"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+            <div className="lg:hidden">
+              <LogoMark className="h-8 w-8" />
+            </div>
+            <p className="flex min-w-0 flex-1 items-center gap-2 text-xs text-amber-900">
+              <FlaskConical className="h-4 w-4 shrink-0 text-amber-500" aria-hidden="true" />
+              <span className="truncate md:hidden">Synthetic and public data only</span>
+              <span className="hidden md:inline">
+                Use only public or synthetic documents. Text is sent to the Groq API. The app never
+                sends anything to a regulator.
+              </span>
+            </p>
+            <UsageMeter />
           </div>
-          <UsageMeter />
+          <div
+            className={`h-0.5 bg-gradient-to-r from-brand-500 via-teal-400 to-brand-500 transition-opacity ${
+              navigation.state === 'loading' ? 'animate-pulse-soft opacity-100' : 'opacity-0'
+            }`}
+            aria-hidden="true"
+          />
         </header>
-        <div
-          className={`h-0.5 bg-gradient-to-r from-brand-500 via-teal-400 to-brand-500 transition-opacity ${
-            navigation.state === 'loading' ? 'animate-pulse-soft opacity-100' : 'opacity-0'
-          }`}
-          aria-hidden="true"
-        />
-        <main className="flex-1 px-6 py-6 lg:px-8" aria-busy={navigation.state === 'loading'}>
+        <main
+          className="flex-1 px-4 py-5 sm:px-6 sm:py-6 lg:px-8"
+          aria-busy={navigation.state === 'loading'}
+        >
           <motion.div
             key={section}
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
             className="mx-auto max-w-7xl"
           >

@@ -172,3 +172,13 @@ The user chose to share the existing `citelens-qdrant` container: `QDRANT_URL=ht
   - Backups are written to `data/backups/` (ignored by git) and are not encrypted.
 - **The secret scan runs offline in `check.py`.** The dependency audits need the network, so they are a separate command.
 - **UI polish:** Documents, Document detail, and Audit log moved to the shared design system. The audit filter lists every action. The chart tooltip no longer covers the bar.
+
+## 2026-12-18: UI restructure, sign-up, and user administration
+
+- **Sign-up is a request, not instant access.** `POST /api/auth/register` (public, rate-limited per address, audited as `user.register`) creates an inactive, pending account. The answer is the same whether or not the email exists, so it cannot be used to discover accounts. Only after an admin approves the account and picks its role can it sign in. A pending user who enters the right password is told the request is waiting; a wrong password still gets the generic error. Rejecting a request clears `pending` and keeps the account inactive. Accounts are never deleted, so the audit trail stays intact.
+- **Users page (admin):** access requests, approve with a role, reject, enable or disable, change role (with a reason), and create an account.
+- **Responsive shell.** Below the `lg` breakpoint the sidebar becomes a slide-out drawer with a menu button, and the header notice shortens. The desktop sidebar remembers whether it is collapsed (localStorage).
+- **Sign-in and sign-up share an `AuthLayout`.** Its brand panel fits short screens: the illustration is capped at 38% of the screen height, and the illustration and feature list hide on short viewports. A show/hide password toggle was added.
+- **Bug fixed: the logo vanished on narrow screens.** Two copies on one page shared the SVG gradient id `lm-g`, and the copy in the hidden panel broke the visible one. Each copy now gets a unique id (`useId`).
+- **Mobile dashboard tiles** use two columns.
+- **Checked by screenshots** at 1366x768, 1920x1080, and 390x844 (phone), and by tests: 45 frontend tests, 288 backend tests, and the end-to-end journey.

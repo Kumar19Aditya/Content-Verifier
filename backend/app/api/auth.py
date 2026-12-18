@@ -9,6 +9,7 @@ from pymongo.asynchronous.client_session import AsyncClientSession
 from app.audit.chain import Actor, audited_transaction, record_event
 from app.auth.deps import SignedIn, get_resources, public_endpoint
 from app.auth.passwords import hash_password, needs_rehash, verify_password
+from app.auth.permissions import Role
 from app.auth.ratelimit import check_allowed
 from app.auth.ratelimit import clear as clear_failures
 from app.auth.ratelimit import record_failure as record_login_failure
@@ -19,7 +20,7 @@ from app.auth.sessions import (
     set_session_cookies,
 )
 from app.errors import AppError
-from app.users import to_public
+from app.users import create_user, normalize_email, to_public
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -40,6 +41,13 @@ async def login(body: LoginRequest, request: Request, response: Response) -> dic
     await check_allowed(res.db, email, ip, s.login_max_failures, s.login_window_minutes)
     user = await res.db["users"].find_one({"email": email})
     password_ok = verify_password(user.get("password_hash") if user else None, body.password)
+
+    if user is not None and password_ok and user.get("pending"):
+        raise AppError(
+            403,
+            "account_pending",
+            "Your account request is waiting for an administrator to approve it.",
+        )
 
     if user is None or not password_ok or not user.get("active", False):
         reason = (
@@ -90,6 +98,49 @@ async def login(body: LoginRequest, request: Request, response: Response) -> dic
     await clear_failures(res.db, email)
     set_session_cookies(response, res.settings, token, record)
     return {"user": to_public(user), "csrf_token": record.csrf_token}
+
+
+class RegisterRequest(BaseModel):
+    name: str = Field(min_length=2, max_length=120)
+    email: str = Field(min_length=3, max_length=254)
+    password: str = Field(min_length=12, max_length=1024)
+
+
+REGISTER_DONE = (
+    "Request received. An administrator will review it; you can sign in once "
+    "your account is approved."
+)
+
+
+@router.post("/register", status_code=202, dependencies=[Depends(public_endpoint)])
+async def register(body: RegisterRequest, request: Request) -> dict[str, str]:
+    """Request an account. It stays inactive until an admin approves it and picks the role.
+    The answer is the same whether or not the email is already registered."""
+    res = get_resources(request)
+    ip = request.client.host if request.client else "unknown"
+    s = res.settings
+    await check_allowed(
+        res.db, f"register:{ip}", f"register:{ip}", s.login_max_failures, s.login_window_minutes
+    )
+    await record_login_failure(
+        res.db, f"register:{ip}", f"register:{ip}", s.login_window_minutes
+    )  # counts requests, not failures
+    email = normalize_email(body.email)
+    if await res.db["users"].find_one({"email": email}) is None:
+        try:
+            await create_user(
+                res,
+                Actor(id=None, email=email),
+                email=email,
+                name=body.name,
+                role=Role.EXPERT,
+                password=body.password,
+                pending=True,
+            )
+        except AppError as exc:
+            if exc.code != "email_taken":
+                raise
+    return {"status": "requested", "message": REGISTER_DONE}
 
 
 @router.post("/logout")

@@ -8,7 +8,7 @@ const users = JSON.parse(process.env.E2E_USERS ?? '{}');
 async function signIn(page, role) {
   await page.goto('/login');
   await page.getByLabel('Email').fill(users[role].email);
-  await page.getByLabel('Password').fill(users[role].password);
+  await page.getByLabel('Password', { exact: true }).fill(users[role].password);
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
 }

@@ -388,3 +388,19 @@ export function fetchDiff(a, b, { signal } = {}) {
 export function fetchDashboard({ signal } = {}) {
   return apiFetch('/api/dashboard', { signal });
 }
+
+export function register(name, email, password) {
+  return apiFetch('/api/auth/register', { method: 'POST', body: { name, email, password } });
+}
+
+export function fetchUsers({ signal } = {}) {
+  return apiFetch('/api/users', { signal });
+}
+
+export function updateUser(id, changes) {
+  return apiFetch(`/api/users/${encodeURIComponent(id)}`, { method: 'PATCH', body: changes });
+}
+
+export function createUserAccount(body) {
+  return apiFetch('/api/users', { method: 'POST', body });
+}

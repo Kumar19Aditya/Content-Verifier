@@ -18,15 +18,15 @@ function Tile({ icon: Icon, label, value, hint, index }) {
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.06 }}
-      className="card p-5"
+      className={`card p-4 sm:p-5 ${index === 4 ? 'col-span-2 sm:col-span-1' : ''}`}
     >
-      <div className="flex items-center justify-between">
-        <p className="text-sm text-slate-500">{label}</p>
+      <div className="flex items-start justify-between gap-2">
+        <p className="text-xs text-slate-500 sm:text-sm">{label}</p>
         <span className="grid h-8 w-8 place-items-center rounded-lg bg-brand-50 text-brand-700">
           <Icon className="h-4 w-4" aria-hidden="true" />
         </span>
       </div>
-      <p className="mt-2 text-3xl font-semibold tracking-tight text-slate-900 tabular-nums">
+      <p className="mt-2 text-2xl font-semibold tracking-tight text-slate-900 tabular-nums sm:text-3xl">
         {value}
       </p>
       {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
@@ -69,7 +69,7 @@ export function DashboardPage() {
         title="Dashboard"
         description="Where every regulator question stands, what is due soon, and how long each stage takes."
       />
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-5">
         <Tile index={0} icon={Mail} label="Letters" value={d.totals.letters} />
         <Tile index={1} icon={FileStack} label="Questions" value={d.totals.questions} />
         <Tile

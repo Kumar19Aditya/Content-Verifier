@@ -288,3 +288,50 @@ def test_api_host_must_be_loopback() -> None:
     with pytest.raises(ValidationError):
         Settings(api_host="0.0.0.0")  # noqa: S104
     assert Settings(api_host="127.0.0.1").api_host == "127.0.0.1"
+
+
+async def test_sign_up_creates_a_pending_account_until_approved(
+    client: httpx.AsyncClient, client_for: ClientFactory, resources: Resources
+) -> None:
+    email = "newcomer-signup@example.test"
+    r = await client.post(
+        "/api/auth/register", json={"name": "New Comer", "email": email, "password": TEST_PASSWORD}
+    )
+    assert r.status_code == 202
+    same = await client.post(
+        "/api/auth/register",
+        json={"name": "Someone Else", "email": email, "password": TEST_PASSWORD},
+    )
+    assert same.status_code == 202 and same.json() == r.json()  # no account enumeration
+    pending = await client.post("/api/auth/login", json={"email": email, "password": TEST_PASSWORD})
+    assert pending.status_code == 403
+    assert pending.json()["error"]["code"] == "account_pending"
+    wrong = await client.post("/api/auth/login", json={"email": email, "password": "nope-nope-x"})
+    assert wrong.status_code == 401  # a wrong password does not reveal the pending state
+
+    admin, csrf, _ = await client_for(Role.ADMIN)
+    users = (await admin.get("/api/users")).json()["users"]
+    me = next(u for u in users if u["email"] == email)
+    assert me["pending"] is True and me["active"] is False and me["requested_at"]
+    ok = await admin.patch(
+        f"/api/users/{me['id']}",
+        json={"active": True, "role": "approver", "reason": "Approved access request"},
+        headers={"x-csrf-token": csrf},
+    )
+    assert ok.status_code == 200 and ok.json()["user"]["pending"] is False
+    signed = await client.post("/api/auth/login", json={"email": email, "password": TEST_PASSWORD})
+    assert signed.status_code == 200 and signed.json()["user"]["role"] == "approver"
+    events = await resources.db["audit_events"].find({"entity_id": me["id"]}).to_list(None)
+    assert [e["action"] for e in events][:1] == ["user.register"]
+
+
+async def test_sign_up_validates_input(client: httpx.AsyncClient) -> None:
+    short = await client.post(
+        "/api/auth/register", json={"name": "X Y", "email": "a@example.test", "password": "short"}
+    )
+    assert short.status_code == 422
+    bad = await client.post(
+        "/api/auth/register",
+        json={"name": "X Y", "email": "not-an-email", "password": TEST_PASSWORD},
+    )
+    assert bad.status_code == 422

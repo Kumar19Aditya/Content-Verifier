@@ -6,6 +6,7 @@ import {
   MessagesSquare,
   Scale,
   ShieldCheck,
+  Users,
 } from 'lucide-react';
 
 /** `permission` hides an item from roles that cannot use it (the server enforces it too). */
@@ -15,6 +16,7 @@ export const NAV_ITEMS = [
   { to: '/questions', label: 'Questions', icon: MessagesSquare },
   { to: '/conflicts', label: 'Contradictions', icon: Scale },
   { to: '/documents', label: 'Documents', icon: FileText },
+  { to: '/users', label: 'Users', permission: 'users.manage', icon: Users },
   { to: '/audit', label: 'Audit log', permission: 'audit.read', icon: ShieldCheck },
   { to: '/status', label: 'System status', icon: Activity },
 ];

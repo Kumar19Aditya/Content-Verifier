@@ -26,6 +26,7 @@ class UpdateUserRequest(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=200)
     role: Role | None = None
     active: bool | None = None
+    pending: bool | None = None
     reason: str = Field(min_length=3, max_length=1000)
 
 

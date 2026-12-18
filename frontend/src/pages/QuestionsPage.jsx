@@ -80,7 +80,7 @@ export function QuestionsPage() {
           message="Questions appear after a letter has been split."
         />
       ) : (
-        <div className="card overflow-hidden">
+        <div className="card overflow-x-auto">
           <table className="min-w-full divide-y divide-slate-100 text-sm">
             <thead className="bg-slate-50/80 text-left text-xs font-semibold text-slate-500">
               <tr>

@@ -6,15 +6,18 @@ import { DashboardPage } from './pages/DashboardPage.jsx';
 import { DocumentDetailPage } from './pages/DocumentDetailPage.jsx';
 import { DocumentsPage } from './pages/DocumentsPage.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
+import { RegisterPage } from './pages/RegisterPage.jsx';
 import { LetterDetailPage } from './pages/LetterDetailPage.jsx';
 import { LettersPage } from './pages/LettersPage.jsx';
 import { QuestionsPage } from './pages/QuestionsPage.jsx';
 import { QuestionPage } from './pages/QuestionPage.jsx';
+import { UsersPage } from './pages/UsersPage.jsx';
 import { NotFoundPage, RouteErrorPage } from './pages/ErrorPages.jsx';
 import { StatusPage } from './pages/StatusPage.jsx';
 
 export const routes = [
   { path: '/login', element: <LoginPage />, errorElement: <RouteErrorPage /> },
+  { path: '/register', element: <RegisterPage />, errorElement: <RouteErrorPage /> },
   {
     element: <RequireAuth />,
     errorElement: <RouteErrorPage />,
@@ -32,6 +35,7 @@ export const routes = [
           { path: 'documents', element: <DocumentsPage /> },
           { path: 'documents/:id', element: <DocumentDetailPage /> },
           { path: 'audit', element: <AuditPage /> },
+          { path: 'users', element: <UsersPage /> },
           { path: 'status', element: <StatusPage /> },
           { path: '*', element: <NotFoundPage /> },
         ],

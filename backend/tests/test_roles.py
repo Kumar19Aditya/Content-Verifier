@@ -87,9 +87,9 @@ def test_every_api_route_declares_an_access_rule(app: FastAPI) -> None:
     assert missing == [], f"Routes without a role check: {missing}"
 
 
-def test_only_login_is_public(app: FastAPI) -> None:
-    public = [route.path for route in _api_routes(app) if "public" in _rules(route)]
-    assert public == ["/api/auth/login"]
+def test_only_sign_in_and_sign_up_are_public(app: FastAPI) -> None:
+    public = sorted(route.path for route in _api_routes(app) if "public" in _rules(route))
+    assert public == ["/api/auth/login", "/api/auth/register"]
 
 
 # Endpoint-level checks: (method, path, json body, action required)

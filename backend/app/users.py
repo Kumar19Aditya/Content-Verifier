@@ -36,6 +36,8 @@ def to_public(user: Document) -> dict[str, Any]:
         "name": user["name"],
         "role": user["role"],
         "active": user.get("active", False),
+        "pending": user.get("pending", False),
+        "requested_at": user.get("requested_at"),
         "created_at": user.get("created_at"),
         "permissions": allowed_actions(user["role"]),
     }
@@ -49,7 +51,14 @@ def parse_user_id(user_id: str) -> ObjectId:
 
 
 async def create_user(
-    res: Resources, actor: Actor, *, email: str, name: str, role: Role, password: str
+    res: Resources,
+    actor: Actor,
+    *,
+    email: str,
+    name: str,
+    role: Role,
+    password: str,
+    pending: bool = False,
 ) -> Document:
     email = normalize_email(email)
     name = name.strip()
@@ -65,7 +74,9 @@ async def create_user(
         "email": email,
         "name": name,
         "role": role.value,
-        "active": True,
+        "active": not pending,
+        "pending": pending,
+        "requested_at": utc_now_ms() if pending else None,
         "password_hash": password_hash,
         "created_at": now,
         "updated_at": now,
@@ -77,7 +88,7 @@ async def create_user(
             res.db,
             session,
             actor=actor,
-            action="user.create",
+            action="user.register" if pending else "user.create",
             entity_type="user",
             entity_id=str(user["_id"]),
             old=None,
@@ -95,7 +106,7 @@ async def update_user(
     res: Resources, actor: Actor, user_id: str, changes: dict[str, Any], reason: str
 ) -> Document:
     oid = parse_user_id(user_id)
-    allowed = {"name", "role", "active"}
+    allowed = {"name", "role", "active", "pending"}
     changes = {k: v for k, v in changes.items() if k in allowed and v is not None}
     if "role" in changes:
         changes["role"] = Role(changes["role"]).value
@@ -115,6 +126,8 @@ async def update_user(
         if current is None:
             raise AppError(404, "not_found", "User not found.")
         diff = {k: v for k, v in changes.items() if current.get(k) != v}
+        if diff.get("active") is True and current.get("pending"):
+            diff["pending"] = False
         if not diff:
             return current
         await res.db["users"].update_one(

@@ -20,6 +20,8 @@ It runs only on your own computer and is bound to `127.0.0.1`. Use only public o
 | ![Answer](docs/screenshots/05-answer-and-evidence.png) | ![Contradictions](docs/screenshots/07-contradictions.png) |
 | **Documents** | **Audit log** |
 | ![Documents](docs/screenshots/06-documents.png) | ![Audit](docs/screenshots/08-audit-log.png) |
+| **Create an account** | |
+| ![Sign up](docs/screenshots/10-sign-up.png) | |
 
 ## What it does
 
@@ -46,6 +48,8 @@ It runs only on your own computer and is bound to `127.0.0.1`. Use only public o
 6. **Audit.** Every change to regulated data writes an audit event in the same MongoDB transaction. The events form a hash chain, and an admin can verify it.
 
 Roles: **coordinator**, **expert**, **approver**, and **admin**. Each endpoint checks the role on the server.
+
+**Accounts.** Anyone can request an account at **Create an account** on the sign-in page. A new account stays inactive until an admin approves it on the **Users** page and picks its role. Admins can also create accounts directly, change roles, and disable accounts; every change is audited with a reason.
 
 ## Architecture
 
