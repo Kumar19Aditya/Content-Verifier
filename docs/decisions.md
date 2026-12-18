@@ -182,3 +182,12 @@ The user chose to share the existing `citelens-qdrant` container: `QDRANT_URL=ht
 - **Bug fixed: the logo vanished on narrow screens.** Two copies on one page shared the SVG gradient id `lm-g`, and the copy in the hidden panel broke the visible one. Each copy now gets a unique id (`useId`).
 - **Mobile dashboard tiles** use two columns.
 - **Checked by screenshots** at 1366x768, 1920x1080, and 390x844 (phone), and by tests: 45 frontend tests, 288 backend tests, and the end-to-end journey.
+
+## 2026-12-19: Public welcome, demo, and docs pages
+
+- **Where visitors land.** A signed-out visitor who opens `/` is sent to `/welcome`. Any other protected address still goes to sign-in and returns there afterwards. After a sign-out in the same tab, `/` goes to sign-in, because someone who just signed out usually wants to sign in again.
+- **The demo is drawn in code.** It is built with React and motion, not recorded video, so it never goes out of date with the styling and adds nothing to download. Each scene is a pretend screen that plays when it appears; the step list and an announcement for screen readers give the same information in words. Autoplay stops if the user has asked their system to reduce motion.
+- **The docs live in the app** (`DocsPage.jsx`), in plain language, checked against the code: file types and the 25 MB limit, roles and permissions, the order of workflow statuses, signing with a password, and letter deadlines.
+- **Sign-in and sign-up look different on purpose.** Sign-in uses blue, with citations that trace back to their sources. Sign-up uses teal and violet, with a timeline from request to first answer. The forms also enter differently: sign-in slides in, sign-up springs up.
+- **Figures on the welcome page** come from the synthetic evaluation set and are labelled that way.
+- **Tests:** jsdom has no IntersectionObserver, so the test setup provides an empty stand-in for the scroll animations.

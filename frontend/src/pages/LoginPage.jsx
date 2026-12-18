@@ -29,7 +29,7 @@ export function LoginPage() {
 
   const pending = login.error?.code === 'account_pending';
   return (
-    <AuthLayout>
+    <AuthLayout variant="login">
       <form
         onSubmit={(e) => {
           e.preventDefault();

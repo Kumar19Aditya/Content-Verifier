@@ -20,8 +20,10 @@ It runs only on your own computer and is bound to `127.0.0.1`. Use only public o
 | ![Answer](docs/screenshots/05-answer-and-evidence.png) | ![Contradictions](docs/screenshots/07-contradictions.png) |
 | **Documents** | **Audit log** |
 | ![Documents](docs/screenshots/06-documents.png) | ![Audit](docs/screenshots/08-audit-log.png) |
-| **Create an account** | |
-| ![Sign up](docs/screenshots/10-sign-up.png) | |
+| **Create an account** | **Demo** |
+| ![Sign up](docs/screenshots/10-sign-up.png) | ![Demo](docs/screenshots/11-demo.png) |
+| **Docs** | |
+| ![Docs](docs/screenshots/12-docs.png) | |
 
 ## What it does
 
@@ -48,6 +50,10 @@ It runs only on your own computer and is bound to `127.0.0.1`. Use only public o
 6. **Audit.** Every change to regulated data writes an audit event in the same MongoDB transaction. The events form a hash chain, and an admin can verify it.
 
 Roles: **coordinator**, **expert**, **approver**, and **admin**. Each endpoint checks the role on the server.
+
+**Public pages.** Visitors who aren't signed in land on an animated welcome page (`/welcome`). Its top bar links to **Docs** (`/docs`, a plain-language user guide with search), **Demo** (`/demo`, an animated six-step walkthrough of the app), **Log in**, and **Register**. None of these pages need an account.
+
+![Welcome](docs/screenshots/00-welcome.png)
 
 **Accounts.** Anyone can request an account at **Create an account** on the sign-in page. A new account stays inactive until an admin approves it on the **Users** page and picks its role. Admins can also create accounts directly, change roles, and disable accounts; every change is audited with a reason.
 

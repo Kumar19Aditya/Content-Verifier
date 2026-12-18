@@ -27,7 +27,7 @@ export function RegisterPage() {
 
   if (send.isSuccess) {
     return (
-      <AuthLayout>
+      <AuthLayout variant="register">
         <div className="card p-8 text-center" role="status">
           <motion.span
             initial={{ scale: 0.6, opacity: 0 }}
@@ -51,7 +51,7 @@ export function RegisterPage() {
   }
 
   return (
-    <AuthLayout>
+    <AuthLayout variant="register">
       <form
         onSubmit={(e) => {
           e.preventDefault();

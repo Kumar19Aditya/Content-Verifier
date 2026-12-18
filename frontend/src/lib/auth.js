@@ -25,14 +25,25 @@ export function useLogin() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ email, password }) => login(email, password),
-    onSuccess: (user) => resetForUser(queryClient, user),
+    onSuccess: (user) => {
+      signedOutHere = false;
+      resetForUser(queryClient, user);
+    },
   });
 }
+
+// After a sign-out in this tab, the home address shows the sign-in page rather than the
+// public welcome page. Cleared by the next successful sign-in.
+let signedOutHere = false;
+export const signedOutInThisTab = () => signedOutHere;
 
 export function useLogout() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: logout,
-    onSettled: () => resetForUser(queryClient, null),
+    onSettled: () => {
+      signedOutHere = true;
+      resetForUser(queryClient, null);
+    },
   });
 }

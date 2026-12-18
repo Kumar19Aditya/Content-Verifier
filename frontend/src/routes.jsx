@@ -7,6 +7,9 @@ import { DocumentDetailPage } from './pages/DocumentDetailPage.jsx';
 import { DocumentsPage } from './pages/DocumentsPage.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
 import { RegisterPage } from './pages/RegisterPage.jsx';
+import { LandingPage } from './pages/LandingPage.jsx';
+import { DemoPage } from './pages/DemoPage.jsx';
+import { DocsPage } from './pages/DocsPage.jsx';
 import { LetterDetailPage } from './pages/LetterDetailPage.jsx';
 import { LettersPage } from './pages/LettersPage.jsx';
 import { QuestionsPage } from './pages/QuestionsPage.jsx';
@@ -16,6 +19,9 @@ import { NotFoundPage, RouteErrorPage } from './pages/ErrorPages.jsx';
 import { StatusPage } from './pages/StatusPage.jsx';
 
 export const routes = [
+  { path: '/welcome', element: <LandingPage />, errorElement: <RouteErrorPage /> },
+  { path: '/docs', element: <DocsPage />, errorElement: <RouteErrorPage /> },
+  { path: '/demo', element: <DemoPage />, errorElement: <RouteErrorPage /> },
   { path: '/login', element: <LoginPage />, errorElement: <RouteErrorPage /> },
   { path: '/register', element: <RegisterPage />, errorElement: <RouteErrorPage /> },
   {
