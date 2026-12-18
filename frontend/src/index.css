@@ -96,3 +96,8 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+:root {
+  /* Data-viz roles (reference palette, categorical slot 1). */
+  --viz-series-1: #257de0;
+}

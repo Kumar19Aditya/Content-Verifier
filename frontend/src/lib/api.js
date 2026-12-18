@@ -384,3 +384,7 @@ export function fetchDiff(a, b, { signal } = {}) {
     signal,
   });
 }
+
+export function fetchDashboard({ signal } = {}) {
+  return apiFetch('/api/dashboard', { signal });
+}

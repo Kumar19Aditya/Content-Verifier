@@ -61,6 +61,7 @@ class Task(StrEnum):
     EXTRACT_FACTS = "extract_facts"
     DRAFT_ANSWER = "draft_answer"
     JUDGE_CONFLICT = "judge_conflict"
+    CLASSIFY_TOPICS = "classify_topics"
     PING = "ping"
     PING_LARGE = "ping_large"
 
@@ -78,6 +79,7 @@ TASKS: dict[Task, TaskConfig] = {
     Task.EXTRACT_FACTS: TaskConfig("small", "low", 2_000),
     Task.DRAFT_ANSWER: TaskConfig("large", "medium", 3_000),
     Task.JUDGE_CONFLICT: TaskConfig("large", "medium", 1_200),
+    Task.CLASSIFY_TOPICS: TaskConfig("small", "low", 1_500),
     Task.PING: TaskConfig("small", "low", 400),
     Task.PING_LARGE: TaskConfig("large", "low", 400),
 }

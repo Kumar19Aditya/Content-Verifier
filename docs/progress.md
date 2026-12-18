@@ -1,6 +1,6 @@
 # Progress
 
-Current phase: **Phase 10 next (Phases 1-9 complete)**
+Current phase: **Phase 11 next (Phases 1-10 complete)**
 
 - [x] Phase 0: Plan (approved 2026-12-17; MongoDB = private mongod, Qdrant = shared citelens container)
 - [x] Phase 1: Foundation
@@ -12,7 +12,7 @@ Current phase: **Phase 10 next (Phases 1-9 complete)**
 - [x] Phase 7: Cited drafting
 - [x] Phase 8: Contradiction warnings
 - [x] Phase 9: Review, approval, and signature
-- [ ] Phase 10: Dashboard and data science
+- [x] Phase 10: Dashboard and data science
 - [ ] Phase 11: Evaluation
 - [ ] Phase 12: Local polish and demo
 
@@ -161,3 +161,19 @@ The frontend still needs a visual pass on the older Documents and Audit pages.
   - the approver signs with a password and exports the DOCX
   - the admin verifies the audit chain
   - screenshots are in `frontend/test-results/`
+
+## Phase 10 "Done when"
+
+- [x] **A report shows the method, sample sizes, results, and limitations** (`eval/reports/data_science.md`):
+  - **Themes:** 155 FDA questions from 10 letters, TF-IDF + k-means (k = 8 by silhouette, low scores noted). 8 themes, for example safety-update requirements, Form 483 facility responses, labeling resubmission, and meeting offers.
+  - **Topic classifier,** on 55 labelled questions:
+
+    | Model | Accuracy | Macro F1 |
+    |---|---|---|
+    | TF-IDF + logistic regression (leave-one-out) | 0.85 | 0.76 |
+    | gpt-oss-20b zero-shot | 0.98 | 0.97 |
+    | Majority baseline | 0.25 | 0.06 |
+
+    Limitations are stated (small set, synthetic data, labels by one author, no gold labels for FDA questions).
+  - **No delay model:** explained, with the real data it would need.
+- **Dashboard:** status, topic mix, median time per stage (from the audit trail), upcoming deadlines, and stat tiles. Accessible single-series bar charts with a table view and hover tooltips.

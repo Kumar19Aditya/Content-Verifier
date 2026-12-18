@@ -149,3 +149,10 @@ The user chose to share the existing `citelens-qdrant` container: `QDRANT_URL=ht
 - **Vite 8 lock:** Vite now refuses a second dev server for the same project. The e2e runner passes `--bypass-lock` and uses its own ports.
 - **UI bug found by the e2e test:** `AnimatePresence mode="wait"` around the routed page remounted the whole page on ordinary re-renders, so file inputs lost their files. The page fade-in is kept, without exit animations. Unit tests missed it because they run with reduced motion.
 - **The DOCX re-upload created v2 of the 3 DOCX dossier files** (identical text), after DOCX generation was made byte-for-byte repeatable.
+
+## 2026-12-18: Phase 10 choices
+
+- **Time in each stage** is computed from `question.status` audit events, as the time between leaving and entering each status. Stages still in progress are not counted.
+- **Charts follow the bundled dataviz method.** They are single-series horizontal bars in palette slot 1 (`#257de0`), with direct value labels, no legend (one series), tooltips on hover and keyboard focus, a table view per chart, and growth anchored at the baseline. The deadlines are a list, not a chart.
+- **New task `classify_topics`** (gpt-oss-20b, low reasoning). It is used only by the data-science comparison.
+- **scikit-learn** was added as a development dependency for the classical model and clustering.

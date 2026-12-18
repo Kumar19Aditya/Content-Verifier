@@ -30,6 +30,7 @@ dev = [
     "ruff>=0.17",
     "mypy>=2.5",
     "reportlab>=5.1",
+    "scikit-learn>=1.6",
 ]
 
 [tool.setuptools.packages.find]

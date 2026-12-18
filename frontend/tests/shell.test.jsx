@@ -31,7 +31,22 @@ describe('app shell', () => {
   });
 
   it('shows the dashboard empty state at /', async () => {
-    signedInAs(USERS.admin);
+    signedInAs(USERS.admin, {
+      'GET /api/dashboard': () =>
+        jsonResponse({
+          totals: {
+            letters: 0,
+            questions: 0,
+            approved: 0,
+            open_serious_conflicts: 0,
+            assigned_to_me: 0,
+          },
+          by_status: [],
+          by_topic: [],
+          upcoming_deadlines: [],
+          stage_time: [],
+        }),
+    });
     renderAt('/');
     expect(await screen.findByRole('heading', { name: 'Dashboard' })).toBeInTheDocument();
     expect(screen.getByText('Nothing to show yet')).toBeInTheDocument();

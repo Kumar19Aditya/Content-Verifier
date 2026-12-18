@@ -11,6 +11,7 @@ from app.api import (
     audit,
     auth,
     conflicts,
+    dashboard,
     documents,
     drafts,
     health,
@@ -62,6 +63,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(drafts.router)
     app.include_router(conflicts.router)
     app.include_router(review.router)
+    app.include_router(dashboard.router)
     return app
 
 
