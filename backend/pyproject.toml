@@ -47,8 +47,9 @@ select = ["E", "F", "W", "I", "B", "UP", "S", "ASYNC", "RUF"]
 ignore = ["S101"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S105", "S106"]
+"tests/**" = ["S105", "S106", "F811"]  # F811: pytest fixtures used as parameters
 "../scripts/synthetic_content.py" = ["E501"]  # long sentences of synthetic data
+"../scripts/*.py" = ["S603", "S607"]  # dev tooling launching fixed local programs
 
 [tool.mypy]
 python_version = "3.12"

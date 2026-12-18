@@ -61,7 +61,7 @@ class Child:
             kwargs["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP
         else:
             kwargs["start_new_session"] = True
-        self.process = subprocess.Popen(self.args, **kwargs)  # type: ignore[call-overload]  # noqa: S603
+        self.process = subprocess.Popen(self.args, **kwargs)  # type: ignore[call-overload]
         threading.Thread(target=self._pump, args=(self.process.stdout,), daemon=True).start()
 
     def _pump(self, stream: IO[bytes] | None) -> None:
@@ -93,8 +93,8 @@ class Child:
         except subprocess.TimeoutExpired:
             say("dev", f"{self.name} did not stop in {timeout:.0f}s; force-stopping it")
             if IS_WINDOWS:
-                subprocess.run(  # noqa: S603
-                    ["taskkill", "/T", "/F", "/PID", str(self.process.pid)],  # noqa: S607
+                subprocess.run(
+                    ["taskkill", "/T", "/F", "/PID", str(self.process.pid)],
                     capture_output=True,
                     check=False,
                 )
@@ -138,7 +138,7 @@ def in_venv() -> bool:
 def relaunch_in_venv() -> int:
     """Run this script again with the project's virtual-env Python."""
     signal.signal(signal.SIGINT, signal.SIG_IGN)  # the child handles Ctrl+C and cleans up
-    return subprocess.call([str(VENV_PYTHON), __file__, *sys.argv[1:]])  # noqa: S603
+    return subprocess.call([str(VENV_PYTHON), __file__, *sys.argv[1:]])
 
 
 def main() -> int:
@@ -153,7 +153,7 @@ def main() -> int:
     if not IS_WINDOWS:
         os.environ.setdefault("TERM", "xterm")
     elif hasattr(os, "system"):
-        os.system("")  # noqa: S605,S607  # enables ANSI colours in the Windows console
+        os.system("")  # noqa: S605  # enables ANSI colours in the Windows console
 
     problems = preflight()
     if problems:

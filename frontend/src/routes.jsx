@@ -1,6 +1,7 @@
 import { Layout } from './components/Layout.jsx';
 import { RequireAuth } from './components/RequireAuth.jsx';
 import { AuditPage } from './pages/AuditPage.jsx';
+import { ConflictsPage } from './pages/ConflictsPage.jsx';
 import { DocumentDetailPage } from './pages/DocumentDetailPage.jsx';
 import { DocumentsPage } from './pages/DocumentsPage.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
@@ -36,6 +37,7 @@ export const routes = [
           { path: 'letters', element: <LettersPage /> },
           { path: 'letters/:id', element: <LetterDetailPage /> },
           { path: 'questions', element: <QuestionsPage /> },
+          { path: 'conflicts', element: <ConflictsPage /> },
           { path: 'questions/:id', element: <QuestionPage /> },
           { path: 'documents', element: <DocumentsPage /> },
           { path: 'documents/:id', element: <DocumentDetailPage /> },

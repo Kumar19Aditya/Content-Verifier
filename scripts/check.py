@@ -4,6 +4,8 @@
 
 Backend: ruff lint, ruff format check, mypy, the Groq-import rule, pytest.
 Frontend: ESLint, Prettier check, Vitest, production build.
+End to end: Playwright journey from letter upload to signed export (scripts/e2e.py) on an
+isolated copy of the app with the offline LLM stand-in. Skip it with --skip-e2e.
 Tests need this app's private MongoDB; it is started if needed and stopped afterwards
 if this script started it. Tests use throwaway databases, never the real ones.
 """
@@ -56,7 +58,7 @@ def check_groq_imports() -> tuple[bool, str]:
 def run_step(name: str, args: list[str], cwd: Path) -> bool:
     print(f"\n=== {name} ===\n$ {' '.join(args)}", flush=True)
     started = time.monotonic()
-    code = subprocess.call(args, cwd=cwd)  # noqa: S603
+    code = subprocess.call(args, cwd=cwd)
     took = time.monotonic() - started
     print(f"--- {name}: {'PASS' if code == 0 else 'FAIL'} ({took:.1f}s)", flush=True)
     return code == 0
@@ -68,7 +70,7 @@ def main() -> int:
             print("ERROR: Python virtual env missing. See README: 'Set up the backend'.")
             return 1
         signal.signal(signal.SIGINT, signal.SIG_IGN)
-        return subprocess.call([str(VENV_PYTHON), __file__, *sys.argv[1:]])  # noqa: S603
+        return subprocess.call([str(VENV_PYTHON), __file__, *sys.argv[1:]])
 
     import mongo_local
 
@@ -105,6 +107,8 @@ def main() -> int:
     step("prettier", [node_tool("prettier"), "--check", "."], FRONTEND)
     step("vitest", [node_tool("vitest"), "run"], FRONTEND)
     step("vite build", [node_tool("vite"), "build"], FRONTEND)
+    if "--skip-e2e" not in sys.argv:
+        step("playwright e2e", [str(VENV_PYTHON), str(ROOT / "scripts" / "e2e.py")], ROOT)
 
     print("\n=== Summary ===")
     for name, passed in results:

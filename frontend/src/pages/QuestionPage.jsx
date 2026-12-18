@@ -3,10 +3,15 @@ import { Link, useParams } from 'react-router';
 import { motion } from 'motion/react';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, BookOpen, History, TriangleAlert } from 'lucide-react';
-import { fetchEvidence, fetchQuestion } from '../lib/api.js';
+import { fetchConflicts, fetchEvidence, fetchQuestion } from '../lib/api.js';
 import { STATUS_LABELS, STATUS_TONES, TOPIC_LABELS, TOPIC_TONES } from '../lib/labels.js';
 import { PageHeader } from '../components/PageHeader.jsx';
 import { SourceDrawer } from '../components/SourceDrawer.jsx';
+import { DraftPanel } from '../components/DraftPanel.jsx';
+import { ReviewPanel } from '../components/ReviewPanel.jsx';
+import { ConflictCard } from '../components/ConflictCard.jsx';
+import { hasPermission } from '../lib/auth.js';
+import { useMe } from '../lib/auth.js';
 import { EmptyState, ErrorState, LoadingState } from '../components/States.jsx';
 import { Badge } from '../components/ui/Badge.jsx';
 import { Card, CardHeader } from '../components/ui/Card.jsx';
@@ -14,9 +19,14 @@ import { Card, CardHeader } from '../components/ui/Card.jsx';
 export function QuestionPage() {
   const { id } = useParams();
   const [source, setSource] = useState(null);
+  const { data: user } = useMe();
   const question = useQuery({
     queryKey: ['question', id],
     queryFn: ({ signal }) => fetchQuestion(id, { signal }),
+  });
+  const conflicts = useQuery({
+    queryKey: ['conflicts', 'question', id],
+    queryFn: ({ signal }) => fetchConflicts({ questionId: id, signal }),
   });
   const evidence = useQuery({
     queryKey: ['evidence', id],
@@ -41,6 +51,26 @@ export function QuestionPage() {
         <Badge tone={TOPIC_TONES[q.topic] ?? 'slate'}>{TOPIC_LABELS[q.topic] ?? q.topic}</Badge>
         <Badge tone={STATUS_TONES[q.status]}>{STATUS_LABELS[q.status] ?? q.status}</Badge>
         {q.assignee_name && <Badge tone="blue">{q.assignee_name}</Badge>}
+      </div>
+      {conflicts.data?.conflicts?.length > 0 && (
+        <section aria-label="Contradictions for this question" className="mb-5">
+          <h2 className="mb-3 font-semibold text-slate-900">Contradictions</h2>
+          <ul className="space-y-3">
+            {conflicts.data.conflicts.map((c) => (
+              <ConflictCard
+                key={c.id}
+                conflict={c}
+                canResolve={hasPermission(user, 'conflict.resolve')}
+              />
+            ))}
+          </ul>
+        </section>
+      )}
+      <div className="mb-5">
+        <DraftPanel question={q} user={user} onOpenSource={setSource} />
+      </div>
+      <div className="mb-5">
+        <ReviewPanel question={q} user={user} latestDraftId={q.latest_draft_id} />
       </div>
       {evidence.isPending ? (
         <LoadingState label="Searching the dossier…" />

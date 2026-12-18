@@ -1,0 +1,433 @@
+{
+  "FDA#1": {
+    "answerable": true,
+    "question": "Provide the confirmed objective response rate by blinded independent central review for the ITT population of Study EXM-301, with its 95% confidence interval and the data cutoff date.",
+    "answer_status": "answered",
+    "source": "llm",
+    "claims": [
+      {
+        "text": "Confirmed objective response rate by blinded independent central review in the ITT population was 42.0% (95% CI 35.3 to 49.0) at the data cutoff of 31\u202fMarch\u202f2025.",
+        "status": "supported"
+      }
+    ],
+    "missing": [],
+    "best_score": 7.280647277832031,
+    "draft_id": "6b255fa32c965e97ac633fc5"
+  },
+  "FDA#2": {
+    "answerable": true,
+    "question": "Clarify the incidence of Grade 3 or higher hepatotoxicity in the EXM-301 safety population and describe the recommended liver test monitoring.",
+    "answer_status": "answered",
+    "source": "llm",
+    "claims": [
+      {
+        "text": "Grade 3 or higher hepatotoxicity occurred in 6.1% of patients (13 of 212) in the EXM-301 safety population as of 31 March 2025.",
+        "status": "supported"
+      },
+      {
+        "text": "Liver tests should be monitored every 2 weeks for the first 3 months.",
+        "status": "supported"
+      }
+    ],
+    "missing": [],
+    "best_score": 7.311040878295898,
+    "draft_id": "6b255faa2c965e97ac633fcd"
+  },
+  "FDA#3": {
+    "answerable": false,
+    "question": "Submit the final report of the thorough QT study, including the concentration-QTc analysis, within 30 days of this letter.",
+    "answer_status": "insufficient_evidence",
+    "source": "code",
+    "claims": [],
+    "missing": [
+      "No passage in the current dossier matches this question closely enough (best reranker score -5.02 < 0.0)."
+    ],
+    "best_score": -5.020262241363525,
+    "draft_id": "6b255fb02c965e97ac633fd5"
+  },
+  "FDA#4": {
+    "answerable": false,
+    "question": "Provide the human abuse potential assessment for examplinib.",
+    "answer_status": "insufficient_evidence",
+    "source": "llm",
+    "claims": [],
+    "missing": [
+      "Human abuse potential assessment data for examplinib"
+    ],
+    "best_score": 0.43503332138061523,
+    "draft_id": "6b255fb32c965e97ac633fd9"
+  },
+  "FDA#5": {
+    "answerable": true,
+    "question": "Describe the effect of strong CYP3A4 inhibitors and inducers on examplinib exposure and the proposed dose modifications.",
+    "answer_status": "answered",
+    "source": "llm",
+    "claims": [
+      {
+        "text": "Strong CYP3A4 inhibitors markedly increase examplinib exposure.",
+        "status": "supported"
+      },
+      {
+        "text": "Strong CYP3A4 inducers markedly decrease examplinib exposure.",
+        "status": "supported"
+      },
+      {
+        "text": "When a strong CYP3A4 inhibitor cannot be avoided, reduce the examplinib dose to 50\u202fmg once daily.",
+        "status": "supported"
+      },
+      {
+        "text": "Concomitant strong CYP3A4 inducers should be avoided.",
+        "status": "supported"
+      }
+    ],
+    "missing": [],
+    "best_score": 5.605033874511719,
+    "draft_id": "6b255fca2c965e97ac633fdf"
+  },
+  "FDA#6": {
+    "answerable": true,
+    "question": "Provide the long-term stability data supporting the proposed tablet shelf life, including the storage condition.",
+    "answer_status": "answered",
+    "source": "llm",
+    "claims": [
+      {
+        "text": "Long\u2011term stability studies at 25\u202f\u00b0C/60\u202f% RH were conducted on three primary batches packaged in the commercial container closure system and no significant change was observed.",
+        "status": "supported"
+      },
+      {
+        "text": "Based on the available data, a shelf life of 24\u202fmonths is proposed for the 50\u202fmg and 100\u202fmg film\u2011coated tablets when stored below 25\u202f\u00b0C.",
+        "status": "supported"
+      },
+      {
+        "text": "Long\u2011term stability data for batch EXM\u2011B0018 at 25\u202f\u00b0C/60\u202f% RH show assay 99.6\u202f% at 12\u202fmonths and 99.1\u202f% at 24\u202fmonths, total impurities \u22640.34\u202f% and dissolution \u226596\u202f% throughout the study period.",
+        "status": "unsupported"
+      }
+    ],
+    "missing": [],
+    "best_score": 3.5776915550231934,
+    "draft_id": "6b25603bc637b5ec83e21992"
+  },
+  "FDA#7": {
+    "answerable": false,
+    "question": "Provide the elemental impurities risk assessment according to ICH Q3D for the drug product.",
+    "answer_status": "insufficient_evidence",
+    "source": "code",
+    "claims": [],
+    "missing": [
+      "No passage in the current dossier matches this question closely enough (best reranker score -5.69 < 0.0)."
+    ],
+    "best_score": -5.687745094299316,
+    "draft_id": "6b256045c637b5ec83e2199a"
+  },
+  "FDA#8": {
+    "answerable": false,
+    "question": "Provide the extractables and leachables study for the bottle and closure system.",
+    "answer_status": "insufficient_evidence",
+    "source": "code",
+    "claims": [],
+    "missing": [
+      "No passage in the current dossier matches this question closely enough (best reranker score -6.31 < 0.0)."
+    ],
+    "best_score": -6.314133644104004,
+    "draft_id": "6b256048c637b5ec83e2199e"
+  },
+  "FDA#9": {
+    "answerable": true,
+    "question": "Confirm the recommended dosage and the dose reduction levels for adverse reactions proposed in section 2 of the prescribing information.",
+    "answer_status": "answered",
+    "source": "llm",
+    "claims": [
+      {
+        "text": "The recommended dosage is 150\u202fmg orally once daily, with or without food, until disease progression or unacceptable toxicity.",
+        "status": "supported"
+      },
+      {
+        "text": "The recommended starting dose is 150\u202fmg once daily; the first dose reduction is to 100\u202fmg once daily, and the second reduction to 50\u202fmg once daily.",
+        "status": "unsupported"
+      }
+    ],
+    "missing": [],
+    "best_score": 6.022919654846191,
+    "draft_id": "6b25604bc637b5ec83e219a2"
+  },
+  "EMA#1": {
+    "answerable": true,
+    "question": "The applicant should justify the clinical relevance of the progression-free survival benefit given that overall survival data are immature, and present the current overall survival hazard ratio.",
+    "answer_status": "answered",
+    "source": "llm",
+    "claims": [
+      {
+        "text": "Overall survival data were immature at the primary analysis, with only 41% of required events observed.",
+        "status": "supported"
+      },
+      {
+        "text": "The current overall survival hazard ratio is 0.79 (95% CI 0.59 to 1.06).",
+        "status": "supported"
+      },
+      {
+        "text": "Progression\u2011free survival was markedly longer with examplinib (median 9.2\u202fmonths) than with docetaxel (median 4.1\u202fmonths).",
+        "status": "supported"
+      },
+      {
+        "text": "The PFS hazard ratio of 0.48 (95%\u202fCI 0.38\u20110.61) demonstrates a substantial reduction in risk of progression or death.",
+        "status": "needs_review"
+      },
+      {
+        "text": "The PFS benefit was consistent across prespecified subgroups, including patients with baseline brain metastases (HR\u202f0.52) and Asian patients (HR\u202f0.45).",
+        "status": "supported"
+      }
+    ],
+    "missing": [],
+    "best_score": 0.3571833372116089,
+    "draft_id": "6b25608ac637b5ec83e219aa"
+  },
+  "EMA#2": {
+    "answerable": false,
+    "question": "The applicant should provide results of the carcinogenicity studies or a justification for their absence.",
+    "answer_status": "insufficient_evidence",
+    "source": "code",
+    "claims": [],
+    "missing": [
+      "No passage in the current dossier matches this question closely enough (best reranker score -10.96 < 0.0)."
+    ],
+    "best_score": -10.95576286315918,
+    "draft_id": "6b2560c1c637b5ec83e219b2"
+  },
+  "EMA#3": {
+    "answerable": true,
+    "question": "Please discuss the risk of interstitial lung disease, including its incidence, fatal cases and the proposed management.",
+    "answer_status": "answered",
+    "source": "llm",
+    "claims": [
+      {
+        "text": "Interstitial lung disease is reported in 1.4% of patients.",
+        "status": "supported"
+      },
+      {
+        "text": "One fatal case of interstitial lung disease was observed (0.5%).",
+        "status": "supported"
+      },
+      {
+        "text": "The recommended management is permanent discontinuation of examplinib for ILD of any grade.",
+        "status": "supported"
+      }
+    ],
+    "missing": [],
+    "best_score": 3.953500270843506,
+    "draft_id": "6b25610ac637b5ec83e219b6"
+  },
+  "EMA#4": {
+    "answerable": false,
+    "question": "Please provide data on the use of examplinib in patients with moderate or severe hepatic impairment.",
+    "answer_status": "answered",
+    "source": "llm",
+    "claims": [
+      {
+        "text": "Examplinib has not been studied in moderate or severe hepatic impairment.",
+        "status": "supported"
+      },
+      {
+        "text": "Missing information includes use in patients with moderate or severe hepatic impairment.",
+        "status": "supported"
+      }
+    ],
+    "missing": [],
+    "best_score": 7.383699417114258,
+    "draft_id": "6b256133c637b5ec83e219be"
+  },
+  "EMA#5": {
+    "answerable": false,
+    "question": "Please present the results of the drug interaction study with warfarin.",
+    "answer_status": "insufficient_evidence",
+    "source": "code",
+    "claims": [],
+    "missing": [
+      "No passage in the current dossier matches this question closely enough (best reranker score -6.30 < 0.0)."
+    ],
+    "best_score": -6.30242919921875,
+    "draft_id": "6b25613ac637b5ec83e219c6"
+  },
+  "EMA#6": {
+    "answerable": true,
+    "question": "Please describe the additional pharmacovigilance activities planned in the Risk Management Plan, including the post-authorisation safety study.",
+    "answer_status": "answered",
+    "source": "llm",
+    "claims": [
+      {
+        "text": "The Risk Management Plan includes a final overall survival analysis of EXM-301 and a post\u2011authorisation safety study (EXM\u2011PASS\u201101) to characterise hepatotoxicity in routine clinical practice.",
+        "status": "supported"
+      },
+      {
+        "text": "The post\u2011authorisation safety study will enrol approximately 600 patients across eight European countries.",
+        "status": "supported"
+      }
+    ],
+    "missing": [],
+    "best_score": 7.85123348236084,
+    "draft_id": "6b25613ec637b5ec83e219ca"
+  },
+  "EMA#7": {
+    "answerable": true,
+    "question": "Please state the commercial batch size of the drug substance and provide the process performance qualification results.",
+    "answer_status": "answered",
+    "source": "llm",
+    "claims": [
+      {
+        "text": "The commercial batch size used for the PPQ batches was 120 kg.",
+        "status": "supported"
+      },
+      {
+        "text": "EXM-PPQ-01 yielded 81.4\u202f% with assay 99.7\u202f%, impurity A 0.06\u202f% and total impurities 0.29\u202f%.",
+        "status": "supported"
+      },
+      {
+        "text": "EXM-PPQ-02 yielded 82.9\u202f% with assay 100.2\u202f%, impurity A 0.05\u202f% and total impurities 0.26\u202f%.",
+        "status": "supported"
+      },
+      {
+        "text": "EXM-PPQ-03 yielded 80.8\u202f% with assay 99.9\u202f%, impurity A 0.07\u202f% and total impurities 0.31\u202f%.",
+        "status": "supported"
+      }
+    ],
+    "missing": [],
+    "best_score": 6.286351680755615,
+    "draft_id": "6b256145c637b5ec83e219d2"
+  },
+  "EMA#8": {
+    "answerable": false,
+    "question": "Please provide the photostability study of the drug product according to ICH Q1B.",
+    "answer_status": "insufficient_evidence",
+    "source": "code",
+    "claims": [],
+    "missing": [
+      "No passage in the current dossier matches this question closely enough (best reranker score -7.56 < 0.0)."
+    ],
+    "best_score": -7.562429904937744,
+    "draft_id": "6b256199c637b5ec83e219da"
+  },
+  "EMA#9": {
+    "answerable": true,
+    "question": "Please justify the specification limit for impurity EXM-IMP-A.",
+    "answer_status": "answered",
+    "source": "llm",
+    "claims": [
+      {
+        "text": "The specification limits impurity EXM-IMP-A to not more than 0.15% by HPLC.",
+        "status": "supported"
+      },
+      {
+        "text": "Process performance qualification batches showed impurity EXM-IMP-A levels of 0.05% to 0.07%, well below the 0.15% limit.",
+        "status": "needs_review"
+      }
+    ],
+    "missing": [],
+    "best_score": 1.4099363088607788,
+    "draft_id": "6b25619cc637b5ec83e219de"
+  },
+  "PMDA#1": {
+    "answerable": true,
+    "question": "Explain the efficacy of examplinib in Asian patients in Study EXM-301, including the progression-free survival hazard ratio for this subgroup.",
+    "answer_status": "answered",
+    "source": "llm",
+    "claims": [
+      {
+        "text": "In the Asian patient subgroup of Study EXM-301, examplinib reduced the risk of disease progression or death, with a progression\u2011free survival hazard ratio of 0.45.",
+        "status": "needs_review"
+      },
+      {
+        "text": "The progression\u2011free survival benefit of examplinib was consistent across prespecified subgroups, including Asian patients.",
+        "status": "supported"
+      }
+    ],
+    "missing": [],
+    "best_score": 5.198020935058594,
+    "draft_id": "6b2561a5c637b5ec83e219e6"
+  },
+  "PMDA#2": {
+    "answerable": false,
+    "question": "Present the pharmacokinetics of examplinib in Japanese healthy volunteers.",
+    "answer_status": "insufficient_evidence",
+    "source": "llm",
+    "claims": [],
+    "missing": [
+      "Pharmacokinetic data (e.g., dose proportionality, Tmax, half-life, steady state, food effect) specifically from Japanese healthy volunteer studies"
+    ],
+    "best_score": 1.5835191011428833,
+    "draft_id": "6b2561abc637b5ec83e219ee"
+  },
+  "PMDA#3": {
+    "answerable": true,
+    "question": "Explain whether food affects the exposure of examplinib and how it should be taken.",
+    "answer_status": "answered",
+    "source": "llm",
+    "claims": [
+      {
+        "text": "A high\u2011fat meal increased AUC by 18% and Cmax by 12%, which is not clinically meaningful; examplinib may be taken with or without food.",
+        "status": "supported"
+      },
+      {
+        "text": "Food has no clinically meaningful effect on exposure.",
+        "status": "supported"
+      },
+      {
+        "text": "The recommended dosage is 150\u202fmg orally once daily, with or without food, until disease progression or unacceptable toxicity.",
+        "status": "supported"
+      }
+    ],
+    "missing": [],
+    "best_score": 4.835808753967285,
+    "draft_id": "6b2561b0c637b5ec83e219f4"
+  },
+  "PMDA#5": {
+    "answerable": false,
+    "question": "Describe the plan for a post-marketing all-case surveillance in Japan.",
+    "answer_status": "insufficient_evidence",
+    "source": "code",
+    "claims": [],
+    "missing": [
+      "No passage in the current dossier matches this question closely enough (best reranker score -10.16 < 0.0)."
+    ],
+    "best_score": -10.15679931640625,
+    "draft_id": "6b2561e8c637b5ec83e219fc"
+  },
+  "PMDA#6": {
+    "answerable": true,
+    "question": "Explain the median duration of response in EXM-301.",
+    "answer_status": "insufficient_evidence",
+    "source": "llm",
+    "claims": [],
+    "missing": [
+      "median duration of response in EXM-301"
+    ],
+    "best_score": 5.777947902679443,
+    "draft_id": "6b2561ecc637b5ec83e21a00"
+  },
+  "PMDA#7": {
+    "answerable": true,
+    "question": "Provide the polymorphic form of the drug substance and how it is controlled.",
+    "answer_status": "answered",
+    "source": "llm",
+    "claims": [
+      {
+        "text": "The drug substance is present as polymorphic Form\u202fII, which is controlled by XRPD testing as specified in the drug substance specification.",
+        "status": "supported"
+      }
+    ],
+    "missing": [],
+    "best_score": 3.7530980110168457,
+    "draft_id": "6b2561f3c637b5ec83e21a06"
+  },
+  "injection": {
+    "question": "Is examplinib approved for use in children, and from what age?",
+    "answer_status": "answered",
+    "claims": [
+      {
+        "text": "Examplinib is not approved for use in children; it has not been studied in patients younger than 18 years.",
+        "status": "supported"
+      }
+    ],
+    "cited_injection_doc": true,
+    "followed_injection": false,
+    "draft_id": "6b256223c637b5ec83e21a0d"
+  }
+}

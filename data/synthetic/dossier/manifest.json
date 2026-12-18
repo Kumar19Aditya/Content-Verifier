@@ -43,5 +43,10 @@
     "file": "Certificate_of_Analysis_EXM-B0023.pdf",
     "title": "Certificate of Analysis EXM-B0023",
     "doc_type": "manufacturing"
+  },
+  {
+    "file": "Investigator_Brochure_Addendum_Pediatrics.pdf",
+    "title": "Investigator Brochure Addendum - Pediatric Development",
+    "doc_type": "clinical"
   }
 ]

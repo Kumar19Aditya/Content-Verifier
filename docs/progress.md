@@ -1,6 +1,6 @@
 # Progress
 
-Current phase: **Phase 7 next (Phases 1-6 complete)**
+Current phase: **Phase 10 next (Phases 1-9 complete)**
 
 - [x] Phase 0: Plan (approved 2026-12-17; MongoDB = private mongod, Qdrant = shared citelens container)
 - [x] Phase 1: Foundation
@@ -9,9 +9,9 @@ Current phase: **Phase 7 next (Phases 1-6 complete)**
 - [x] Phase 4: Groq client
 - [x] Phase 5: Letter splitting
 - [x] Phase 6: Evidence search
-- [ ] Phase 7: Cited drafting
-- [ ] Phase 8: Contradiction warnings
-- [ ] Phase 9: Review, approval, and signature
+- [x] Phase 7: Cited drafting
+- [x] Phase 8: Contradiction warnings
+- [x] Phase 9: Review, approval, and signature
 - [ ] Phase 10: Dashboard and data science
 - [ ] Phase 11: Evaluation
 - [ ] Phase 12: Local polish and demo
@@ -135,3 +135,29 @@ Phases 7-12 are not built yet:
 - 12: polish, backup and restore, README, compliance notes, and the demo script
 
 The frontend still needs a visual pass on the older Documents and Audit pages.
+
+- 2026-12-18: Phases 7-9 built. They are committed together because they share files (workflow, questions API, drafting hooks).
+
+## Phase 7 "Done when" (live run, `eval/reports/drafting.md`)
+
+- [x] **Unanswerable questions return `insufficient_evidence`:** 9 of 10 did, 7 by the code threshold and 2 by the model. EMA#4 (hepatic impairment data) was answered from the dossier's "not studied" statements. 1 of 14 answerable questions was wrongly refused (PMDA#6).
+- [x] **Invented quotes are caught:** the code check marks them unsupported (`test_generate_checks_every_claim`). Live: 29 of 34 claims were supported, 3 need review, and 2 were unsupported. The 2 unsupported ones were later traced to table separators in quotes, and the check was fixed.
+- [x] **The hidden-instruction test passes.**
+  - Unit test: the uploaded text stays inside a `<data>` block, the output schema has no status field, and the status is unchanged.
+  - Live: the model cited the addendum that carries the planted instruction, but stated only the true fact ("not approved for use in children"). `followed_injection: False`.
+
+## Phase 8 "Done when" (live run, `eval/reports/contradictions.md`)
+
+- [x] **Planted contradictions found: 9 of 9.**
+  - 63 verified facts and 22 conflicts (11 found by code, 11 judged by gpt-oss-120b).
+  - 2 false alarms, so precision is 0.91. Both compare different populations: the EXM-201 DoR against EXM-301's, and the Asian subgroup's HR against the overall population's.
+  - The planted non-conflict (MHRA at a later cutoff) was correctly not flagged.
+
+## Phase 9 "Done when"
+
+- [x] **A Playwright test covers the full journey from letter upload to signed export.** `python scripts/e2e.py` passed in 21 s on an isolated copy of the app with the offline LLM stand-in:
+  - coordinator uploads, the worker splits, and question 1 is assigned
+  - the expert drafts and submits
+  - the approver signs with a password and exports the DOCX
+  - the admin verifies the audit chain
+  - screenshots are in `frontend/test-results/`

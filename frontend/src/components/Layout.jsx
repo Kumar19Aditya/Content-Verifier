@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigation } from 'react-router';
-import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
+import { LayoutGroup, motion } from 'motion/react';
 import { FlaskConical, LogOut, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { LogoMark } from '../assets/illustrations.jsx';
 import { hasPermission, useLogout, useMe } from '../lib/auth.js';
@@ -148,18 +148,16 @@ export function Layout() {
           aria-hidden="true"
         />
         <main className="flex-1 px-6 py-6 lg:px-8" aria-busy={navigation.state === 'loading'}>
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={section}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-              className="mx-auto max-w-7xl"
-            >
-              <Outlet />
-            </motion.div>
-          </AnimatePresence>
+          <motion.div
+            key={section}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="mx-auto max-w-7xl"
+          >
+            <Outlet />
+          </motion.div>
         </main>
       </div>
     </div>

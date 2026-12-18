@@ -61,7 +61,8 @@ class Settings(BaseSettings):
     demo_credentials_file: Path = PROJECT_ROOT / "data" / "demo_users.txt"
     log_level: str = "INFO"
 
-    # Groq
+    # Groq. LLM_MODE=fake swaps in an offline rule-based stand-in (end-to-end tests, demos).
+    llm_mode: str = "groq"
     llm_model_small: str = "openai/gpt-oss-20b"
     llm_model_large: str = "openai/gpt-oss-120b"
     llm_max_call_tokens: int = 6_000

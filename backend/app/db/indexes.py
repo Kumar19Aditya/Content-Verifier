@@ -71,15 +71,31 @@ INDEXES: dict[str, list[IndexModel]] = {
             [("product_id", ASCENDING), ("metric", ASCENDING), ("unit", ASCENDING)],
             name="product_metric_unit",
         ),
+        IndexModel([("source_id", ASCENDING)], name="source"),
     ],
     "conflicts": [
-        IndexModel([("question_id", ASCENDING), ("status", ASCENDING)], name="question_status"),
+        IndexModel([("key", ASCENDING)], unique=True, name="key_unique"),
+        IndexModel(
+            [("question_ids", ASCENDING), ("status", ASCENDING)], name="question_ids_status"
+        ),
+        IndexModel([("product_id", ASCENDING), ("status", ASCENDING)], name="product_status"),
+    ],
+    "fact_scans": [
+        IndexModel(
+            [("product_id", ASCENDING), ("source_id", ASCENDING)],
+            unique=True,
+            name="product_source_unique",
+        ),
     ],
     "precedents": [
         IndexModel([("product_id", ASCENDING), ("country", ASCENDING)], name="product_country"),
     ],
     "signatures": [
         IndexModel([("draft_id", ASCENDING)], name="draft"),
+        IndexModel([("question_id", ASCENDING)], name="question"),
+    ],
+    "comments": [
+        IndexModel([("question_id", ASCENDING), ("created_at", ASCENDING)], name="question_time"),
     ],
     "jobs": [
         IndexModel(

@@ -75,8 +75,8 @@ class TaskConfig:
 TASKS: dict[Task, TaskConfig] = {
     Task.SPLIT_LETTER: TaskConfig("small", "low", 3_000),
     Task.CHECK_SUPPORT: TaskConfig("small", "low", 1_500),
-    Task.EXTRACT_FACTS: TaskConfig("small", "low", 1_800),
-    Task.DRAFT_ANSWER: TaskConfig("large", "medium", 2_200),
+    Task.EXTRACT_FACTS: TaskConfig("small", "low", 2_000),
+    Task.DRAFT_ANSWER: TaskConfig("large", "medium", 3_000),
     Task.JUDGE_CONFLICT: TaskConfig("large", "medium", 1_200),
     Task.PING: TaskConfig("small", "low", 400),
     Task.PING_LARGE: TaskConfig("large", "low", 400),
@@ -420,6 +420,10 @@ class LLMClient:
 def build_llm_client(
     db: AsyncDatabase[Document], settings: Settings, transport: Transport | None = None
 ) -> LLMClient:
+    if transport is None and settings.llm_mode == "fake":
+        from app.llm.heuristic import HeuristicTransport
+
+        transport = HeuristicTransport()
     if transport is None:
         if settings.groq_api_key is None:
             raise LLMTransportError("GROQ_API_KEY is not set. Add it to .env.")

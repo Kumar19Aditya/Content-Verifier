@@ -62,6 +62,9 @@ Run from the project folder. Scripts switch to `.venv` by themselves.
 - Real FDA letters: `python scripts/fetch_fda_crl.py` (downloads all CRLs from openFDA into `data/raw/fda_crl/`, git-ignored; renders 10 as PDFs)
 - Load letters (3 synthetic + 10 FDA) for splitting: `cd backend && ../.venv/Scripts/python -m app.cli upload-letters` (the worker splits them with gpt-oss-20b, using the quota)
 - Splitting report: `cd backend && ../.venv/Scripts/python ../eval/split_report.py` (writes `eval/reports/splitting.md`)
+- Live drafting run (quota; resumable): `cd backend && ../.venv/Scripts/python ../eval/draft_live.py` -> `eval/reports/drafting.md`
+- Contradictions: `cd backend && ../.venv/Scripts/python -m app.cli scan-facts` (quota), then `../.venv/Scripts/python ../eval/contradiction_report.py`
+- End-to-end browser test: `python scripts/e2e.py` (isolated copy on ports 8100/5180, offline LLM stand-in, cleans up after itself); included in `scripts/check.py` unless `--skip-e2e`
 - One real Groq call to each model (2 requests): `cd backend && ../.venv/Scripts/python -m app.cli llm-ping`
 - Rebuild Qdrant from MongoDB: `cd backend && ../.venv/Scripts/python -m app.cli rebuild-qdrant` (asks for confirmation; touches only `ha_copilot_*` collections)
 - Tests use `EMBEDDER=fake` (no model downloads) and throwaway databases; `tests/test_worker_crash.py` starts real worker processes and kills one mid-job.

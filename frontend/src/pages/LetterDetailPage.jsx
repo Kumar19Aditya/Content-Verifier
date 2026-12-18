@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ArrowLeft,
   CircleCheck,
+  Download,
   ExternalLink,
   GitMerge,
   PenLine,
@@ -410,6 +411,14 @@ export function LetterDetailPage() {
             <Badge tone={status.tone} dot>
               {status.label}
             </Badge>
+            {hasPermission(user, 'letter.export') && (
+              <a
+                href={`/api/letters/${letter.id}/export.docx`}
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-brand-600 px-3 text-sm font-medium text-white hover:bg-brand-700"
+              >
+                <Download className="h-4 w-4" aria-hidden="true" /> Export approved answers
+              </a>
+            )}
             <a
               href={`/api/letters/${letter.id}/file`}
               target="_blank"

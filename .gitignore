@@ -28,3 +28,4 @@ backups/
 *.log
 *.egg-info/
 data/demo_users.txt
+data/e2e_*/

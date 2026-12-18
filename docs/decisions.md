@@ -123,3 +123,29 @@ The user chose to share the existing `citelens-qdrant` container: `QDRANT_URL=ht
 - **Status machine** (`app/workflow.py`): new→assigned (coordinator), assigned→drafting (the assigned expert), drafting→in_review, in_review→pending_approval or back to drafting (expert), pending_approval→approved (approver), and pending_approval→in_review (approver, reason required). It is enforced on the server and audited.
 - **Past answers** are stored in `data/synthetic/past_answers.json` with no contradiction labels. The labels live only in `eval/answer_key/`.
 - **Known weakness:** standard procedural paragraphs of FDA letters are extracted as questions. A v2 prompt could fix this; it was not run, to save quota.
+
+## 2026-12-18: Phases 7-9 choices
+
+- **Drafting**
+  - The output budget for drafting is 3,000 tokens. With 2,200, medium reasoning sometimes produced no JSON (`json_validate_failed`).
+  - The draft prompt fits within 6,000 tokens; lower-ranked passages are dropped first and none is cut.
+  - Past answers are given as context only and cannot be cited.
+- **Claim status**
+  - `unsupported`: a missing or unknown citation, a quote not found in its passage, or the support check says not_supported.
+  - `needs_review`: numbers missing from the cited passages, a partial verdict, or no verdict yet.
+  - `supported`: otherwise.
+  - The quote check ignores whitespace, case, typographic quotes, and the `|` table separators added during extraction.
+- **Draft content is immutable,** with a content hash over the question, version, status, claims, citations, and missing information. Support-check results are annotations that may be filled in later by the recheck job (audited `draft.checked`); they do not change the hash.
+- **Corrections after approval** create a new version and move the question back to `in_review` (audited, reason "Correction to an approved answer"). The signed version and its signature stay unchanged.
+- **Facts and conflicts**
+  - Facts are extracted in batches of about 900 tokens. A batch whose output is invalid is split in half and retried, and a single source that still fails is skipped and logged.
+  - A fact is kept only if its quote is in the source and its value is in the quote.
+  - Code settles a conflict when unit, population, and data cutoff are all known and equal on both sides. It skips pairs whose population or cutoff differ. Everything else goes to gpt-oss-120b to judge.
+  - New collections: `fact_scans` (which sources were scanned) and `comments`.
+- **Approval and signature are one action.** The approver re-enters their password, and the signature is linked to the exact version through its content hash (in the spirit of 21 CFR 11.70).
+  - Approval is blocked when the approver created any version of the answer, when any claim is unsupported, or while a critical or major contradiction is open.
+  - Approved answers become precedents (`source: approved_in_app`) and queue a fact scan.
+- **Offline LLM mode (`LLM_MODE=fake`)** is a rule-based stand-in used by the end-to-end test. It never calls Groq.
+- **Vite 8 lock:** Vite now refuses a second dev server for the same project. The e2e runner passes `--bypass-lock` and uses its own ports.
+- **UI bug found by the e2e test:** `AnimatePresence mode="wait"` around the routed page remounted the whole page on ordinary re-renders, so file inputs lost their files. The page fade-in is kept, without exit animations. Unit tests missed it because they run with reduced motion.
+- **The DOCX re-upload created v2 of the 3 DOCX dossier files** (identical text), after DOCX generation was made byte-for-byte repeatable.

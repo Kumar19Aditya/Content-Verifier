@@ -10,13 +10,16 @@ from fastapi import FastAPI
 from app.api import (
     audit,
     auth,
+    conflicts,
     documents,
+    drafts,
     health,
     jobs,
     letters,
     llm,
     products,
     questions,
+    review,
     users,
 )
 from app.config import Settings, get_settings
@@ -56,6 +59,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(llm.router)
     app.include_router(letters.router)
     app.include_router(questions.router)
+    app.include_router(drafts.router)
+    app.include_router(conflicts.router)
+    app.include_router(review.router)
     return app
 
 

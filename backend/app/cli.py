@@ -11,6 +11,7 @@ python -m app.cli rebuild-qdrant    # rebuild this app's Qdrant collections from
 python -m app.cli llm-ping          # one real Groq call to each model (uses 2 requests)
 python -m app.cli upload-letters    # synthetic letters and the prepared FDA letters
 python -m app.cli import-precedents # past approved answers (data/synthetic/past_answers.json)
+python -m app.cli scan-facts        # extract facts and find contradictions (uses the quota)
 """
 
 from __future__ import annotations
@@ -346,6 +347,27 @@ async def _import_precedents() -> int:
     return 0
 
 
+async def _scan_facts() -> int:
+    from app.conflicts.service import scan_product
+    from app.llm.client import build_llm_client
+    from app.llm.errors import QuotaExhaustedError
+
+    settings = get_settings()
+    res = await _open_checked(settings)
+    if res is None:
+        return 2
+    try:
+        product_id = await ensure_product(res)
+        result = await scan_product(res, build_llm_client(res.db, settings), product_id)
+    except QuotaExhaustedError as exc:
+        print(f"Stopped: {exc}. Run again after {exc.resume_at.isoformat()}; done work is kept.")
+        return 3
+    finally:
+        await res.close()
+    print(json.dumps(result, indent=2))
+    return 0
+
+
 def _confirm_rebuild() -> bool:
     settings = get_settings()
     answer = input(
@@ -388,6 +410,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("llm-ping", help="One real Groq call to each model")
     sub.add_parser("upload-letters", help="Upload the synthetic and prepared FDA letters")
     sub.add_parser("import-precedents", help="Import past approved answers")
+    sub.add_parser("scan-facts", help="Extract facts and find contradictions")
     rebuild = sub.add_parser("rebuild-qdrant", help="Rebuild Qdrant from MongoDB")
     rebuild.add_argument("--yes", action="store_true", help="Do not ask for confirmation")
     args = parser.parse_args(argv)
@@ -404,6 +427,8 @@ def main(argv: list[str] | None = None) -> int:
         return asyncio.run(_upload_dossier())
     if args.command == "prefetch-models":
         return asyncio.run(_prefetch_models())
+    if args.command == "scan-facts":
+        return asyncio.run(_scan_facts())
     if args.command == "import-precedents":
         return asyncio.run(_import_precedents())
     if args.command == "upload-letters":

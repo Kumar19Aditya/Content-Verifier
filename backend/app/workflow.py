@@ -50,7 +50,8 @@ TRANSITIONS: dict[str, list[Rule]] = {
         Rule("approved", frozenset({Role.APPROVER})),
         Rule("in_review", frozenset({Role.APPROVER}), needs_reason=True),
     ],
-    "approved": [],
+    # A correction to an approved answer reopens review with a new version.
+    "approved": [Rule("in_review", frozenset({Role.EXPERT}), needs_reason=True)],
 }
 
 

@@ -169,7 +169,7 @@ def start(settings: Settings | None = None, detached: bool = False) -> MongoHand
         kwargs["creationflags"] = flags
     else:
         kwargs["start_new_session"] = True
-    process = subprocess.Popen(args, **kwargs)  # type: ignore[call-overload]  # noqa: S603
+    process = subprocess.Popen(args, **kwargs)  # type: ignore[call-overload]
 
     deadline = time.monotonic() + 30
     while time.monotonic() < deadline:

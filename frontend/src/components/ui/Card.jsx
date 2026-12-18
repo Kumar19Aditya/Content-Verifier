@@ -1,7 +1,11 @@
 import { motion } from 'motion/react';
 
+// Resolve motion components once: creating them during render would give React a new
+// component type each time and remount the card (losing form state such as chosen files).
+const TAGS = { section: motion.section, div: motion.div, li: motion.li, article: motion.article };
+
 export function Card({ as = 'section', className = '', children, hover = false, ...props }) {
-  const Tag = motion[as] ?? motion.section;
+  const Tag = TAGS[as] ?? TAGS.section;
   return (
     <Tag
       initial={{ opacity: 0, y: 8 }}

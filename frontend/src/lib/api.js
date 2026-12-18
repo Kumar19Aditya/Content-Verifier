@@ -302,3 +302,85 @@ export function fetchPageChunks(documentId, page, { signal } = {}) {
     signal,
   });
 }
+
+export function fetchDrafts(questionId, { signal } = {}) {
+  return apiFetch(`/api/questions/${encodeURIComponent(questionId)}/drafts`, { signal });
+}
+
+export function fetchDraft(draftId, { signal } = {}) {
+  return apiFetch(`/api/drafts/${encodeURIComponent(draftId)}`, { signal });
+}
+
+export function generateDraft(questionId) {
+  return apiFetch(`/api/questions/${encodeURIComponent(questionId)}/drafts/generate`, {
+    method: 'POST',
+  });
+}
+
+export function saveDraft(questionId, body) {
+  return apiFetch(`/api/questions/${encodeURIComponent(questionId)}/drafts`, {
+    method: 'POST',
+    body,
+  });
+}
+
+export function transitionQuestion(questionId, to, reason = null) {
+  return apiFetch(`/api/questions/${encodeURIComponent(questionId)}/transition`, {
+    method: 'POST',
+    body: { to, reason },
+  });
+}
+
+export function fetchConflicts({ status = '', questionId = '', productId = '', signal } = {}) {
+  const params = new URLSearchParams();
+  if (status) params.set('status', status);
+  if (questionId) params.set('question_id', questionId);
+  if (productId) params.set('product_id', productId);
+  return apiFetch(`/api/conflicts?${params}`, { signal });
+}
+
+export function resolveConflict(id, resolution, reason) {
+  return apiFetch(`/api/conflicts/${encodeURIComponent(id)}/resolve`, {
+    method: 'POST',
+    body: { resolution, reason },
+  });
+}
+
+export function scanConflicts(productId) {
+  return apiFetch('/api/conflicts/scan', { method: 'POST', body: { product_id: productId } });
+}
+
+export function fetchApproval(questionId, { signal } = {}) {
+  return apiFetch(`/api/questions/${encodeURIComponent(questionId)}/approval`, { signal });
+}
+
+export function approveQuestion(questionId, draftId, password, meaning) {
+  return apiFetch(`/api/questions/${encodeURIComponent(questionId)}/approve`, {
+    method: 'POST',
+    body: { draft_id: draftId, password, meaning },
+  });
+}
+
+export function rejectQuestion(questionId, reason) {
+  return apiFetch(`/api/questions/${encodeURIComponent(questionId)}/reject`, {
+    method: 'POST',
+    body: { reason },
+  });
+}
+
+export function fetchComments(questionId, { signal } = {}) {
+  return apiFetch(`/api/questions/${encodeURIComponent(questionId)}/comments`, { signal });
+}
+
+export function addComment(questionId, text) {
+  return apiFetch(`/api/questions/${encodeURIComponent(questionId)}/comments`, {
+    method: 'POST',
+    body: { text },
+  });
+}
+
+export function fetchDiff(a, b, { signal } = {}) {
+  return apiFetch(`/api/drafts/${encodeURIComponent(a)}/diff/${encodeURIComponent(b)}`, {
+    signal,
+  });
+}

@@ -97,6 +97,12 @@ def question_public(q: Document) -> dict[str, Any]:
         "updated_at",
         "merged_into",
         "split_into",
+        "latest_draft_id",
+        "latest_draft_version",
+        "approved_draft_id",
+        "approved_version",
+        "approved_by",
+        "last_rejection",
     )
     return {"id": str(q["_id"]), **{k: q.get(k) for k in keys}}
 
