@@ -45,7 +45,12 @@ export function Typewriter({ text, speed = 32, delay = 0, className = '', caret 
 }
 
 /** A browser-like frame around a scene. */
-export function DemoWindow({ title, children, className = '' }) {
+export function DemoWindow({
+  title,
+  children,
+  className = '',
+  bodyClass = 'h-[340px] sm:h-[380px]',
+}) {
   return (
     <div
       aria-hidden="true"
@@ -59,7 +64,9 @@ export function DemoWindow({ title, children, className = '' }) {
           localhost:5173 / {title}
         </span>
       </div>
-      <div className="relative h-[340px] overflow-hidden bg-gradient-to-b from-white to-slate-50/80 p-5 sm:h-[380px]">
+      <div
+        className={`relative overflow-hidden bg-gradient-to-b from-white to-slate-50/80 p-5 ${bodyClass}`}
+      >
         {children}
       </div>
     </div>
@@ -175,7 +182,7 @@ const QUESTIONS = [
 
 export function SplitScene() {
   return (
-    <div className="grid h-full grid-cols-[0.8fr_1.2fr] gap-4">
+    <div className="grid grid-cols-[0.8fr_1.2fr] items-start gap-4">
       <Pop className="relative overflow-hidden rounded-xl border border-slate-200 bg-white p-4">
         <p className="text-[10px] font-bold tracking-wider text-slate-400 uppercase">
           Regulator letter
@@ -207,7 +214,7 @@ export function SplitScene() {
                 {q.n}
               </span>
               <div className="min-w-0">
-                <p className="text-xs font-medium text-slate-800">{q.text}</p>
+                <p className="truncate text-xs font-medium text-slate-800">{q.text}</p>
                 <span
                   className={`mt-1 inline-block rounded px-1.5 py-0.5 text-[10px] font-semibold ${q.tone}`}
                 >

@@ -38,14 +38,14 @@ function RotatingWord() {
   }, [reduce]);
   return (
     <span className="relative inline-grid align-bottom">
-      <AnimatePresence mode="wait">
+      <AnimatePresence initial={false}>
         <motion.span
           key={WORDS[i]}
           initial={{ opacity: 0, y: '0.5em', filter: 'blur(6px)' }}
           animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
           exit={{ opacity: 0, y: '-0.5em', filter: 'blur(6px)' }}
           transition={{ duration: 0.45 }}
-          className="bg-gradient-to-r from-sky-300 via-brand-200 to-teal-300 bg-clip-text text-transparent"
+          className="bg-gradient-to-r from-sky-300 via-brand-200 to-teal-300 bg-clip-text text-transparent [grid-area:1/1]"
         >
           {WORDS[i]}
         </motion.span>
@@ -165,7 +165,7 @@ function Hero() {
         />
         <div className="absolute inset-0 opacity-[0.12] [background-image:linear-gradient(rgba(255,255,255,.6)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.6)_1px,transparent_1px)] [background-size:48px_48px] [mask-image:radial-gradient(ellipse_at_top,black_20%,transparent_70%)]" />
       </div>
-      <div className="mx-auto grid max-w-7xl gap-14 px-4 pt-16 pb-24 sm:px-6 lg:grid-cols-[1fr_1.05fr] lg:items-center lg:px-8 lg:pt-20 lg:pb-28">
+      <div className="mx-auto grid max-w-7xl gap-12 px-4 pt-10 pb-24 sm:px-6 lg:px-8 lg:pt-12 lg:pb-24 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] xl:items-center xl:gap-14">
         <div>
           <motion.span
             initial={{ opacity: 0, y: 10 }}
@@ -183,15 +183,19 @@ function Hero() {
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.1 }}
-            className="mt-6 text-4xl leading-[1.08] font-semibold tracking-tight sm:text-5xl xl:text-6xl"
+            className="mt-5 max-w-2xl text-4xl leading-[1.1] font-semibold tracking-tight sm:text-5xl xl:text-[2.85rem] 2xl:text-[3.25rem]"
           >
-            Answer health authority questions with evidence that is <RotatingWord />
+            <span className="xl:block">Answer health authority</span>{' '}
+            <span className="xl:block">questions with evidence</span>{' '}
+            <span className="whitespace-nowrap">
+              that is <RotatingWord />
+            </span>
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.2 }}
-            className="mt-6 max-w-xl text-lg leading-relaxed text-slate-300"
+            className="mt-5 max-w-xl text-lg leading-relaxed text-slate-300"
           >
             HA Question Copilot reads a regulator’s letter, finds the proof in your own documents,
             and drafts answers where every sentence shows its source. People stay in charge of every
@@ -201,7 +205,7 @@ function Hero() {
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.3 }}
-            className="mt-9 flex flex-wrap gap-3"
+            className="mt-8 flex flex-wrap gap-3"
           >
             <Link
               to="/demo"
@@ -231,7 +235,7 @@ function Hero() {
           initial={{ opacity: 0, y: 30, rotateX: 8 }}
           animate={{ opacity: 1, y: 0, rotateX: 0 }}
           transition={{ duration: 0.9, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
-          className="relative [perspective:1200px]"
+          className="relative mx-auto w-full max-w-2xl [perspective:1200px] xl:max-w-none"
         >
           <div
             aria-hidden="true"

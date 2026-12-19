@@ -37,7 +37,7 @@ export function ScenePlayer({ compact = false }) {
           exit={{ opacity: 0, y: -12, scale: 0.98 }}
           transition={{ duration: 0.35 }}
         >
-          <DemoWindow title={scene.path}>
+          <DemoWindow title={scene.path} bodyClass={compact ? 'h-[330px]' : undefined}>
             <Scene />
           </DemoWindow>
         </motion.div>
